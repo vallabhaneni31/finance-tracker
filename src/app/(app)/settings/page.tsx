@@ -3,6 +3,7 @@ import { CAT_LABEL, KIND_LABEL, KINDS, THEMES, type Kind } from "@/lib/constants
 import Hero from "@/components/Hero";
 import { useLedger } from "@/components/Ledger";
 import { api } from "@/components/api";
+import SecurityCard from "@/components/SecurityCard";
 
 export default function SettingsPage() {
   const { email, entries, rules, accounts, reload, flash, settings, setSettings, setTheme } = useLedger();
@@ -32,6 +33,7 @@ export default function SettingsPage() {
             <p style={{ margin: "0 0 12px" }}>Signed in as <b>{email || "…"}</b></p>
             <button className="btn" onClick={logout}>Sign out</button>
           </section>
+          <SecurityCard />
           <section className="card"><h3>Appearance</h3>
             <p className="note" style={{ marginBottom: 12 }}>System follows your phone or laptop setting.</p>
             <div className="seg themes" role="group" aria-label="Theme">

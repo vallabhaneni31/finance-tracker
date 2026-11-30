@@ -5,6 +5,10 @@ type UserDoc = {
   _id: ObjectId;
   email: string;
   passwordHash: string;
+  /** Session version; bumped to sign out all existing sessions. */
+  sv?: number;
+  /** One-time recovery codes for resetting a forgotten password, stored as SHA-256 hashes. */
+  recovery?: { hash: string; used: boolean }[];
   settings: { efStart: number; theme?: "system" | "light" | "dark"; cats?: Partial<Record<"exp" | "inc" | "sav" | "inv", string[]>> };
   createdAt: Date;
 };
@@ -24,6 +28,8 @@ export type EntryDoc = {
   recurringId?: ObjectId;
   /** YYYY-MM the recurring rule posted this entry for. */
   period?: string;
+  /** Set on entries imported from a bank statement, so the same row isn't imported twice. */
+  importRef?: string;
 };
 export type RecurringDoc = {
   _id: ObjectId;
@@ -70,6 +76,7 @@ export async function db(): Promise<Db> {
       d.collection("accounts").createIndex({ userId: 1 }),
       d.collection("transfers").createIndex({ userId: 1, date: -1 }),
       d.collection("holdings").createIndex({ userId: 1 }),
+      d.collection("entries").createIndex({ userId: 1, importRef: 1 }, { partialFilterExpression: { importRef: { $exists: true } } }),
     ]).catch((e) => {
       g._indexes = undefined;
       throw e;

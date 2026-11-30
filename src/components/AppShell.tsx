@@ -19,6 +19,7 @@ const ICON: Record<string, React.ReactNode> = {
   moon: <>{P("M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z")}</>,
   auto: <>{P("M12 21a9 9 0 1 0 0-18v18z")}{P("M12 3a9 9 0 0 1 0 18")}</>,
   pie: <>{P("M21.2 15.9A10 10 0 1 1 8 2.8")}{P("M22 12A10 10 0 0 0 12 2v10z")}</>,
+  up: <>{P("M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M17 8l-5-5-5 5M12 3v12")}</>,
   menu: <>{P("M3 6h18M3 12h18M3 18h18")}</>,
   close: <>{P("M18 6 6 18M6 6l12 12")}</>,
   collapse: <>{P("M11 17l-5-5 5-5M18 17l-5-5 5-5")}</>,
@@ -30,6 +31,7 @@ const GROUPS = [
   { title: "Money", items: [
     { href: "/accounts", label: "Accounts", icon: "bank" },
     { href: "/entries", label: "Transactions", icon: "list" },
+    { href: "/import", label: "Import statement", icon: "up" },
     { href: "/income", label: "Income", icon: "inc" },
     { href: "/savings", label: "Savings & investments", icon: "sav" },
     { href: "/portfolio", label: "Portfolio", icon: "pie" },

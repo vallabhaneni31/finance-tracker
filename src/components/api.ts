@@ -1,6 +1,7 @@
 import type { Account, Entry, Holding, Rule, Settings, Transfer } from "@/lib/types";
 import type { AccountInput, EntryInput, HoldingInput, RuleInput, TransferInput } from "@/lib/schemas";
 import type { ParsedHolding } from "@/lib/holdings";
+import type { ImportRow } from "@/lib/statement";
 
 async function call<T>(url: string, init?: RequestInit): Promise<T> {
   const res = await fetch(url, { ...init, headers: { "content-type": "application/json", ...(init?.headers || {}) } });
@@ -21,7 +22,7 @@ export const api = {
   create: (e: NewEntry) => call<{ entry: Entry }>("/api/entries", { method: "POST", body: JSON.stringify(e) }).then((r) => r.entry),
   update: (id: string, e: NewEntry) => call<{ entry: Entry }>(`/api/entries/${id}`, { method: "PUT", body: JSON.stringify(e) }).then((r) => r.entry),
   remove: (id: string) => call<{ ok: true }>(`/api/entries/${id}`, { method: "DELETE" }),
-  settings: () => call<{ email: string; settings: Settings }>("/api/settings"),
+  settings: () => call<{ email: string; settings: Settings; recoveryLeft: number | null }>("/api/settings"),
   saveSettings: (s: Partial<Settings>) => call<{ settings: Settings }>("/api/settings", { method: "PUT", body: JSON.stringify(s) }),
   loadSample: () => call<{ ok: true }>("/api/sample", { method: "POST" }),
   clearSample: () => call<{ deleted: number }>("/api/sample", { method: "DELETE" }),
@@ -42,5 +43,9 @@ export const api = {
   removeHolding: (id: string) => call<{ ok: true }>(`/api/holdings/${id}`, { method: "DELETE" }),
   importHoldings: (rows: ParsedHolding[], replace: boolean) => call<{ imported: number; missed: string[] }>("/api/holdings/import", { method: "POST", body: JSON.stringify({ rows, replace }) }),
   lookup: (type: "stock" | "mf", q: string) => call<{ results: { type: "stock" | "mf"; code: string; name: string; exchange?: string }[] }>(`/api/lookup?type=${type}&q=${encodeURIComponent(q)}`).then((r) => r.results),
+  changePassword: (current: string, next: string) => call<{ ok: true }>("/api/auth/password", { method: "POST", body: JSON.stringify({ current, next }) }),
+  signOutOthers: () => call<{ ok: true }>("/api/auth/signout-others", { method: "POST" }),
+  recoveryCodes: (password: string) => call<{ codes: string[] }>("/api/auth/recovery-codes", { method: "POST", body: JSON.stringify({ password }) }).then((r) => r.codes),
+  importStatement: (accountId: string, rows: ImportRow[]) => call<{ imported: number; skipped: number }>("/api/entries/bulk", { method: "POST", body: JSON.stringify({ accountId, rows }) }),
   logout: () => call<{ ok: true }>("/api/auth/logout", { method: "POST" }),
 };

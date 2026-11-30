@@ -10,8 +10,9 @@ function key() {
   return new TextEncoder().encode(s);
 }
 
-export async function signSession(userId: string): Promise<string> {
-  return new SignJWT({})
+/** `sv` is the user's session version: bumping it in the database signs out every older session. */
+export async function signSession(userId: string, sv = 0): Promise<string> {
+  return new SignJWT({ sv })
     .setProtectedHeader({ alg: "HS256" })
     .setSubject(userId)
     .setIssuedAt()
@@ -19,12 +20,17 @@ export async function signSession(userId: string): Promise<string> {
     .sign(key());
 }
 
-export async function verifySession(token: string | undefined): Promise<string | null> {
+export async function readSession(token: string | undefined): Promise<{ sub: string; sv: number } | null> {
   if (!token) return null;
   try {
     const { payload } = await jwtVerify(token, key(), { algorithms: ["HS256"] });
-    return typeof payload.sub === "string" ? payload.sub : null;
+    return typeof payload.sub === "string" ? { sub: payload.sub, sv: typeof payload.sv === "number" ? payload.sv : 0 } : null;
   } catch {
     return null;
   }
+}
+
+/** Signature and expiry only. Route handlers also check the session version against the database. */
+export async function verifySession(token: string | undefined): Promise<string | null> {
+  return (await readSession(token))?.sub ?? null;
 }

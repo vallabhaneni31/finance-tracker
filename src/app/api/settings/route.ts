@@ -8,9 +8,9 @@ export const dynamic = "force-dynamic";
 export async function GET() {
   const userId = await currentUserId();
   if (!userId) return unauthorized();
-  const u = await (await users()).findOne({ _id: userId }, { projection: { email: 1, settings: 1 } });
+  const u = await (await users()).findOne({ _id: userId }, { projection: { email: 1, settings: 1, recovery: 1 } });
   if (!u) return unauthorized();
-  return NextResponse.json({ email: u.email, settings: { efStart: u.settings?.efStart ?? 0, theme: u.settings?.theme ?? "system", cats: u.settings?.cats ?? {} } });
+  return NextResponse.json({ email: u.email, recoveryLeft: u.recovery ? u.recovery.filter((r) => !r.used).length : null, settings: { efStart: u.settings?.efStart ?? 0, theme: u.settings?.theme ?? "system", cats: u.settings?.cats ?? {} } });
 }
 
 export async function PUT(req: Request) {
