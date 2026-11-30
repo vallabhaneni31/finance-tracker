@@ -11,11 +11,17 @@ export const CATEGORIES: Record<Kind, string[]> = {
 export const KIND_LABEL: Record<Kind, string> = { exp: "expense", inc: "income", sav: "saving", inv: "investment" };
 export const CAT_LABEL: Record<Kind, string> = { exp: "Category", inc: "Source", sav: "Bucket", inv: "Type" };
 
-export const ACCOUNT_TYPES = ["savings", "current", "credit", "cash", "wallet"] as const;
+export const ACCOUNT_TYPES = ["salary", "savings", "current", "credit", "cash", "wallet", "demat", "deposit", "loan", "other"] as const;
 export type AccountType = (typeof ACCOUNT_TYPES)[number];
 export const ACCOUNT_TYPE_LABEL: Record<AccountType, string> = {
-  savings: "Savings account", current: "Current account", credit: "Credit card", cash: "Cash", wallet: "Wallet / UPI",
+  salary: "Salary account", savings: "Savings account", current: "Current account", credit: "Credit card", cash: "Cash",
+  wallet: "Wallet / UPI", demat: "Demat / brokerage", deposit: "Fixed / recurring deposit", loan: "Loan", other: "Other",
 };
+/** Types whose balance is money you owe, entered as a positive amount and stored negative. */
+export const OWED_TYPES: AccountType[] = ["credit", "loan"];
+export const BANK_TYPES: AccountType[] = ["salary", "savings", "current"];
+/** Label for an account: your own type name if you made one, else the built-in label. */
+export const accountTypeLabel = (a: { type: AccountType; custom?: string }) => (a.type === "other" && a.custom) || ACCOUNT_TYPE_LABEL[a.type];
 
 export const THEMES = ["system", "light", "dark"] as const;
 export type Theme = (typeof THEMES)[number];

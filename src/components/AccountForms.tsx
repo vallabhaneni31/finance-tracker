@@ -1,11 +1,11 @@
 "use client";
 import { useEffect, useState } from "react";
-import { ACCOUNT_TYPE_LABEL, ACCOUNT_TYPES, type AccountType } from "@/lib/constants";
+import { ACCOUNT_TYPE_LABEL, ACCOUNT_TYPES, OWED_TYPES, type AccountType } from "@/lib/constants";
 import { isoDate } from "@/lib/finance";
 import type { Account } from "@/lib/types";
 import BankPicker from "./BankPicker";
 
-export type AccountValues = { name: string; bank: string; type: AccountType; opening: number; archived: boolean };
+export type AccountValues = { name: string; bank: string; type: AccountType; custom: string; opening: number; archived: boolean };
 
 export function AccountForm({ editing, onSubmit, onCancel }: {
   editing: Account | null;
@@ -15,16 +15,17 @@ export function AccountForm({ editing, onSubmit, onCancel }: {
   const [name, setName] = useState("");
   const [bank, setBank] = useState("");
   const [type, setType] = useState<AccountType>("savings");
+  const [custom, setCustom] = useState("");
   const [opening, setOpening] = useState("");
   const [owed, setOwed] = useState(false);
   const [busy, setBusy] = useState(false);
-  const card = type === "credit";
+  const card = OWED_TYPES.includes(type);
 
   useEffect(() => {
     if (editing) {
-      setName(editing.name); setBank(editing.bank); setType(editing.type);
+      setName(editing.name); setBank(editing.bank); setType(editing.type); setCustom(editing.custom || "");
       setOpening(editing.opening ? String(Math.abs(editing.opening)) : ""); setOwed(editing.opening < 0);
-    } else { setName(""); setBank(""); setType("savings"); setOpening(""); setOwed(false); }
+    } else { setName(""); setBank(""); setType("savings"); setCustom(""); setOpening(""); setOwed(false); }
   }, [editing]);
 
   async function submit(e: React.FormEvent) {
@@ -33,7 +34,7 @@ export function AccountForm({ editing, onSubmit, onCancel }: {
     // A card balance is money owed, so it is stored as negative.
     const signed = card || owed ? -n : n;
     setBusy(true);
-    const ok = await onSubmit({ name, bank, type, opening: signed, archived: editing?.archived ?? false });
+    const ok = await onSubmit({ name, bank, type, custom: type === "other" ? custom : "", opening: signed, archived: editing?.archived ?? false });
     setBusy(false);
     if (ok && !editing) { setName(""); setBank(""); setOpening(""); setOwed(false); }
   }
@@ -44,15 +45,17 @@ export function AccountForm({ editing, onSubmit, onCancel }: {
       <form onSubmit={submit} style={{ marginTop: 14 }}>
         <label>Type
           <select value={type} onChange={(e) => setType(e.target.value as AccountType)}>
-            {ACCOUNT_TYPES.map((t) => <option key={t} value={t}>{ACCOUNT_TYPE_LABEL[t]}</option>)}
+            {ACCOUNT_TYPES.filter((t) => t !== "other").map((t) => <option key={t} value={t}>{ACCOUNT_TYPE_LABEL[t]}</option>)}
+            <option value="other">+ Add your own…</option>
           </select>
         </label>
+        {type === "other" && <label>Your type<input required maxLength={30} placeholder="e.g. PPF, Chit fund, Forex card" value={custom} onChange={(e) => setCustom(e.target.value)} /></label>}
         {type !== "cash" && <BankPicker value={bank} onChange={setBank} />}
-        <label>Name<input required maxLength={40} placeholder={bank ? `e.g. ${bank.split(" ")[0]} ${type === "credit" ? "card" : "salary"}` : "e.g. HDFC salary"} value={name} onChange={(e) => setName(e.target.value)} /></label>
-        <label>{card ? "Amount owed when you started tracking (₹)" : "Balance when you started tracking (₹)"}
+        <label>Name<input required maxLength={40} placeholder={bank ? `e.g. ${bank.split(" ")[0]} ${type === "credit" ? "card" : type === "loan" ? "home loan" : type === "demat" ? "demat" : type === "deposit" ? "FD" : type}` : "e.g. HDFC salary"} value={name} onChange={(e) => setName(e.target.value)} /></label>
+        <label>{card ? (type === "loan" ? "Loan amount outstanding (₹)" : "Amount owed when you started tracking (₹)") : "Balance when you started tracking (₹)"}
           <input type="number" inputMode="decimal" min="0" step="any" placeholder="0" value={opening} onChange={(e) => setOpening(e.target.value)} />
         </label>
-        {!card && type !== "cash" && (
+        {!card && ["salary", "savings", "current", "other"].includes(type) && (
           <label className="check"><input type="checkbox" checked={owed} onChange={(e) => setOwed(e.target.checked)} /> This account was overdrawn (negative balance)</label>
         )}
         <button className="btn" disabled={busy}>{editing ? "Save account" : "Add account"}</button>

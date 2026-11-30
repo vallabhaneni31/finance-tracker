@@ -50,6 +50,8 @@ export const accountInput = z.object({
   name: z.string().trim().min(1, "Give the account a name").max(40),
   bank: z.string().trim().max(40).optional().default(""),
   type: z.enum(ACCOUNT_TYPES),
+  /** Your own type name when type is "other", e.g. "PPF" or "Chit fund". */
+  custom: z.string().trim().max(30).optional().default(""),
   opening: z.number().min(-1e10).max(1e10),
   archived: z.boolean().optional().default(false),
 });

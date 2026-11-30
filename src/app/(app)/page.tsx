@@ -83,7 +83,7 @@ export default function Overview() {
                   const v = bal.get(a.id) || 0;
                   return <li key={a.id} className={"wl" + (accountFilter === a.id ? " sel" : "")}><span className="lrow"><Logo name={a.bank || a.name} hint={a.name} size={30} /><span>{a.name}{a.bank ? <small>{a.bank}</small> : null}</span></span><b className={v < 0 ? "neg" : ""}>{inr(v)}</b></li>;
                 })}
-                {activeAccts.length > 1 && <li className="tot"><span>Total</span><b className={totalBal < 0 ? "neg" : ""}>{inr(totalBal)}</b></li>}
+                {activeAccts.length > 1 && <li className="tot"><span>Net worth</span><b className={totalBal < 0 ? "neg" : ""}>{inr(totalBal)}</b></li>}
               </ul>
               {activeAccts.length < 2 && <p className="note">Have more than one bank, a credit card or cash? <Link className="link" href="/accounts">Add accounts</Link> to track each balance.</p>}
             </section>

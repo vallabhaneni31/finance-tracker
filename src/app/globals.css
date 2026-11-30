@@ -183,8 +183,8 @@ a.link{display:inline-block}
 .acct.off{opacity:.6}
 .ahead{display:flex;gap:6px;flex-wrap:wrap}
 .atype{font-size:11px;font-weight:600;letter-spacing:.02em;text-transform:uppercase;color:var(--mute);background:var(--panel);border:1px solid var(--line);border-radius:999px;padding:2px 8px}
-.atype.t-savings,.atype.t-current{color:var(--blue);background:var(--blue-soft);border-color:transparent}
-.atype.t-credit{color:var(--bad);background:color-mix(in srgb,var(--bad) 10%,transparent);border-color:transparent}
+.atype.t-salary,.atype.t-savings,.atype.t-current{color:var(--blue);background:var(--blue-soft);border-color:transparent}
+.atype.t-credit,.atype.t-loan{color:var(--bad);background:color-mix(in srgb,var(--bad) 10%,transparent);border-color:transparent}
 .atype.t-cash,.atype.t-wallet{color:var(--good);background:color-mix(in srgb,var(--good) 10%,transparent);border-color:transparent}
 .abal{font:600 26px var(--display);font-variant-numeric:tabular-nums;letter-spacing:-.01em}
 .abal.neg{color:var(--bad)}
@@ -251,3 +251,4 @@ label.check input{width:18px;height:18px;min-height:0}
 .drop{display:block;margin:12px 0;border:1.5px dashed var(--line);border-radius:10px;padding:16px;text-align:center;cursor:pointer;color:var(--mute);font-size:14px}
 .drop:hover{border-color:var(--blue);color:var(--blue)}
 .drop input{display:none}
+.atype.t-demat,.atype.t-deposit{color:#7c3aed;background:color-mix(in srgb,#7c3aed 10%,transparent);border-color:transparent}

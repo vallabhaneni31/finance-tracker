@@ -39,6 +39,7 @@ export type Account = {
   name: string;
   bank: string;
   type: AccountType;
+  custom?: string;
   /** Balance on the day you started tracking. Negative for money owed on a card. */
   opening: number;
   archived: boolean;

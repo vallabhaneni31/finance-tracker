@@ -1,4 +1,4 @@
-import { CATEGORIES } from "./constants";
+import { CATEGORIES, type AccountType } from "./constants";
 import { MongoClient, type Db, type Collection, ObjectId } from "mongodb";
 
 type UserDoc = {
@@ -91,7 +91,8 @@ export type AccountDoc = {
   userId: ObjectId;
   name: string;
   bank: string;
-  type: "savings" | "current" | "credit" | "cash" | "wallet";
+  type: AccountType;
+  custom?: string;
   opening: number;
   archived: boolean;
   createdAt: Date;
@@ -105,7 +106,7 @@ export async function transfers(): Promise<Collection<TransferDoc>> {
   return (await db()).collection<TransferDoc>("transfers");
 }
 export const toAccount = (d: AccountDoc) => ({
-  id: d._id.toHexString(), name: d.name, bank: d.bank, type: d.type, opening: d.opening, archived: d.archived, createdAt: d.createdAt.getTime(),
+  id: d._id.toHexString(), name: d.name, bank: d.bank, type: d.type, custom: d.custom || "", opening: d.opening, archived: d.archived, createdAt: d.createdAt.getTime(),
 });
 export const toTransfer = (d: TransferDoc) => ({
   id: d._id.toHexString(), from: d.from.toHexString(), to: d.to.toHexString(), amt: d.amt, date: d.date, note: d.note, createdAt: d.createdAt.getTime(),

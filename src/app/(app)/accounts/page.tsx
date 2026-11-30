@@ -1,7 +1,7 @@
 "use client";
 import Link from "next/link";
 import { useState } from "react";
-import { ACCOUNT_TYPE_LABEL } from "@/lib/constants";
+import { accountTypeLabel, BANK_TYPES, OWED_TYPES } from "@/lib/constants";
 import { accountBalances, inMonth, inr, isoDate, MONTHS } from "@/lib/finance";
 import type { Account } from "@/lib/types";
 import Hero from "@/components/Hero";
@@ -18,8 +18,8 @@ export default function Accounts() {
   const bal = accountBalances(accounts, entries, transfers, today);
   const active = accounts.filter((a) => !a.archived);
   const sum = (f: (a: Account) => boolean) => active.filter(f).reduce((t, a) => t + (bal.get(a.id) || 0), 0);
-  const total = sum(() => true), banks = sum((a) => a.type === "savings" || a.type === "current");
-  const cards = sum((a) => a.type === "credit"), cash = sum((a) => a.type === "cash" || a.type === "wallet");
+  const total = sum(() => true), banks = sum((a) => BANK_TYPES.includes(a.type));
+  const cards = sum((a) => OWED_TYPES.includes(a.type)), cash = sum((a) => a.type === "cash" || a.type === "wallet");
   const name = new Map(accounts.map((a) => [a.id, a.name]));
   const byId = new Map(accounts.map((a) => [a.id, a]));
   const monthFlow = (id: string) => {
@@ -42,7 +42,7 @@ export default function Accounts() {
   async function archive(a: Account) {
     try {
       const { id, createdAt, ...rest } = a; void createdAt;
-      const u = await api.updateAccount(id, { ...rest, archived: !a.archived });
+      const u = await api.updateAccount(id, { ...rest, custom: rest.custom || "", archived: !a.archived });
       setAccounts((as) => as.map((x) => (x.id === u.id ? u : x)));
       flash(a.archived ? `${a.name} restored` : `${a.name} archived. Its history stays in your reports.`);
     } catch (err) { flash((err as Error).message); }
@@ -72,9 +72,9 @@ export default function Accounts() {
     <>
       <Hero title="Accounts" sub="Every bank account, card, cash and wallet in one place. Balances are as of today." accountsFilter={false}>
         <div className="kpis">
-          <div className="kpi"><span>Total balance</span><div className="big">{inr(total)}</div><small>Across {active.length} active {active.length === 1 ? "account" : "accounts"}</small></div>
-          <div className="kpi"><span>In banks</span><div className="big">{inr(banks)}</div><small>Savings and current</small></div>
-          <div className="kpi"><span>Card dues</span><div className="big">{inr(Math.max(0, -cards))}</div><small>{cards > 0 ? `${inr(cards)} credit balance` : "Owed on credit cards"}</small></div>
+          <div className="kpi"><span>Net worth</span><div className={"big" + (total < 0 ? " neg" : "")}>{inr(total)}</div><small>What you have minus cards and loans, across {active.length} {active.length === 1 ? "account" : "accounts"}</small></div>
+          <div className="kpi"><span>In banks</span><div className="big">{inr(banks)}</div><small>Salary, savings and current</small></div>
+          <div className="kpi"><span>Cards & loans</span><div className="big">{inr(Math.max(0, -cards))}</div><small>{cards > 0 ? `${inr(cards)} credit balance` : "Owed on cards and loans"}</small></div>
           <div className="kpi"><span>Cash & wallets</span><div className="big">{inr(cash)}</div><small>Cash, Paytm, UPI lite</small></div>
         </div>
       </Hero>
@@ -83,11 +83,11 @@ export default function Accounts() {
           <div>
             <div className="accts">
               {shown.map((a) => {
-                const b = bal.get(a.id) || 0, f = monthFlow(a.id), owed = a.type === "credit";
+                const b = bal.get(a.id) || 0, f = monthFlow(a.id), owed = OWED_TYPES.includes(a.type);
                 return (
                   <section key={a.id} className={"card acct" + (a.archived ? " off" : "") + (editing?.id === a.id ? " edit" : "")}>
                     <div className="ahead">
-                      <span className={"atype t-" + a.type}>{ACCOUNT_TYPE_LABEL[a.type]}</span>
+                      <span className={"atype t-" + a.type}>{accountTypeLabel(a)}</span>
                       {a.archived && <span className="atype">Archived</span>}
                     </div>
                     <div className="lrow" style={{ margin: "10px 0" }}>
@@ -95,7 +95,7 @@ export default function Accounts() {
                       <div><h3 style={{ margin: 0 }}>{a.name}</h3>{a.bank && <p className="note" style={{ margin: 0 }}>{a.bank}</p>}</div>
                     </div>
                     <div className={"abal" + (b < 0 ? " neg" : "")}>{owed && b <= 0 ? inr(-b) : inr(b)}</div>
-                    <p className="note">{owed ? (b <= 0 ? "Owed on this card" : "Credit balance") : b < 0 ? "Overdrawn" : "Balance"} · {MONTHS[+month.slice(5) - 1]}: +{inr(f.inn)} / −{inr(f.out)}</p>
+                    <p className="note">{owed ? (b <= 0 ? (a.type === "loan" ? "Outstanding" : "Owed on this card") : "Credit balance") : b < 0 ? "Overdrawn" : "Balance"} · {MONTHS[+month.slice(5) - 1]}: +{inr(f.inn)} / −{inr(f.out)}</p>
                     <div className="acts" style={{ marginTop: 10 }}>
                       <Link className="link" href="/entries" onClick={() => setAccountFilter(a.id)}>Transactions</Link>
                       <button className="link" onClick={() => { setEditing(a); document.getElementById("account-form")?.scrollIntoView({ behavior: "smooth", block: "nearest" }); }}>Edit</button>
