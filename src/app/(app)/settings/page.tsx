@@ -18,7 +18,7 @@ export default function SettingsPage() {
 
   return (
     <>
-      <Hero title="Settings" />
+      <Hero title="Settings" sub="Your account and data." />
       <main className="band">
         <div className="wrap grid g11">
           <section className="card"><h3>Account</h3>

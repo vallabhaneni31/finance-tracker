@@ -45,7 +45,13 @@ const g = globalThis as unknown as { _mongo?: Promise<MongoClient>; _indexes?: P
 function client(): Promise<MongoClient> {
   const uri = process.env.MONGODB_URI;
   if (!uri) throw new Error("MONGODB_URI is not set");
-  if (!g._mongo) g._mongo = new MongoClient(uri, { maxPoolSize: 10 }).connect();
+  if (!g._mongo) {
+    // Forget a failed connect so the next request retries instead of failing forever.
+    g._mongo = new MongoClient(uri, { maxPoolSize: 10 }).connect().catch((e) => {
+      g._mongo = undefined;
+      throw e;
+    });
+  }
   return g._mongo;
 }
 

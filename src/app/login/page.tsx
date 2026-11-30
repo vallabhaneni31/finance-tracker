@@ -30,14 +30,9 @@ export default function Login() {
 
   return (
     <div className="auth">
-      <header className="band top">
-        <div className="wrap" style={{ maxWidth: 420 }}>
-          <h1>Money ledger</h1>
-          <p className="sub">Income, spending, savings and investments, month by month.</p>
-        </div>
-      </header>
-      <main style={{ paddingInline: "16px" }}>
+      <main style={{ width: "100%", display: "grid", placeItems: "center" }}>
         <div className="box">
+          <div className="brandrow"><span className="logo" aria-hidden="true">₹</span>Money ledger</div>
           <h2>{mode === "login" ? "Sign in" : "Create your account"}</h2>
           <form onSubmit={submit} style={{ marginTop: 16 }}>
             <label>

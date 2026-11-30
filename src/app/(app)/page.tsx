@@ -38,7 +38,7 @@ export default function Overview() {
 
   return (
     <>
-      <Hero title={headline} sub="Income, spending, savings and investments. Everything is in rupees." months>
+      <Hero title="Dashboard" sub={headline} months>
         <div className="kpis">
           {([
             ["Income", inr(s.inc), vs(s.inc, p.inc)],
@@ -60,7 +60,7 @@ export default function Overview() {
           )}
 
           <div className="grid g21">
-            <section>
+            <section className="card">
               <h2>Cash flow, last six months</h2>
               <p className="note">Money in against money spent. The figure above each pair is what was left. Tap a month to open it.</p>
               <CashFlowChart entries={entries} month={month} onPick={setMonth} />
@@ -70,7 +70,7 @@ export default function Overview() {
                 <span><i style={{ background: "var(--acc)" }} />Selected month</span>
               </div>
             </section>
-            <section className="card tint">
+            <section className="card">
               <div className="h2row"><h2>Coming up</h2><Link className="link" href="/recurring">Manage</Link></div>
               {upcoming.length ? (
                 <ul className="up">{upcoming.map(({ r, d }) => (
@@ -96,14 +96,14 @@ export default function Overview() {
           </div>
 
           <div className="grid g11 mt">
-            <section><h2>What stands out</h2>
+            <section className="card"><h2>What stands out</h2>
               <ul className="ins">
                 {notes.length ? notes.map((n) => (
                   <li key={n.title} className={n.tone}><b>{n.title}</b><span>{n.body}</span></li>
                 )) : <li><b>Insights appear as you log.</b><span>Add income and a few expenses for this month.</span></li>}
               </ul>
             </section>
-            <section>
+            <section className="card">
               <div className="h2row"><h2>Latest in {mon}</h2><Link className="link" href="/entries">All entries</Link></div>
               <EntryList entries={recent} empty="No entries this month." />
             </section>

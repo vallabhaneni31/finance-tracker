@@ -68,7 +68,7 @@ export default function Recurring() {
       </Hero>
       <main className="band">
         <div className="wrap grid g21">
-          <section>
+          <section className="card">
             <h2>Your recurring entries</h2>
             <p className="note">Editing a rule changes future months only. Deleting it keeps what it already posted.</p>
             <ul className="rules">

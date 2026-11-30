@@ -10,7 +10,7 @@ export const metadata: Metadata = {
   description: "Track irregular freelance income, spending, savings and investments.",
   icons: { icon: "/icon.svg" },
 };
-export const viewport: Viewport = { width: "device-width", initialScale: 1, viewportFit: "cover", themeColor: "#4fb3e8" };
+export const viewport: Viewport = { width: "device-width", initialScale: 1, viewportFit: "cover", themeColor: "#0d1526" };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (

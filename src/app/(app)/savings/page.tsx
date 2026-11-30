@@ -62,7 +62,7 @@ export default function Savings() {
               <BarList rows={groupSum(sav)} empty="No savings logged yet." />
             </section>
           </div>
-          <section className="mt">
+          <section className="card mt">
             <h2>Put away each month</h2>
             <p className="note">Savings plus investments, last six months.</p>
             <div style={{ marginTop: 14 }}><BarList rows={rows} empty="Nothing put away in the last six months." max={6} /></div>

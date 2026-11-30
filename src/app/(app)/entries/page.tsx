@@ -63,14 +63,14 @@ export default function Entries() {
 
   return (
     <>
-      <Hero title="Entries" sub={`Everything logged in ${monthName(month)}. Tap an entry to edit it.`} months>
+      <Hero title="Transactions" sub={`Everything logged in ${monthName(month)}. Tap an entry to edit it.`} months>
         <div className="kpis">
           {KINDS.map((k) => <div className="kpi" key={k}><span>{FILTER[k]}</span><div className="big">{inr(t[k])}</div></div>)}
         </div>
       </Hero>
       <main className="band">
         <div className="wrap grid g21 rev">
-          <section>
+          <section className="card">
             <div className="tools">
               <div className="chips" role="group" aria-label="Show">
                 {(["all", ...KINDS] as const).map((k) => (

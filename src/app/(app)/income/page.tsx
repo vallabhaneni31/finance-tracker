@@ -43,7 +43,7 @@ export default function Income() {
               <BarList rows={groupSum(fy)} empty="No income this financial year yet." />
             </section>
           </div>
-          <section className="mt">
+          <section className="card mt">
             <h2>Month by month</h2>
             <p className="note">Last 12 months up to {monthName(month)}. {best > 0 && lowest < best ? `Your best of the last six was ${inr(best)}, ${Math.round(best / Math.max(lowest, 1))}× the lowest.` : ""}</p>
             <div style={{ marginTop: 14 }}><BarList rows={monthRows} empty="No income in the last 12 months." max={12} /></div>
