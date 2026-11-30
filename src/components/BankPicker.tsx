@@ -7,7 +7,8 @@ import Logo from "./Logo";
 export default function BankPicker({ value, onChange }: { value: string; onChange: (v: string) => void }) {
   const [open, setOpen] = useState(false);
   const q = value.trim().toLowerCase();
-  const list = (q ? BANKS.filter((b) => b.name.toLowerCase().includes(q)) : BANKS).slice(0, 8);
+  // Show every bank when empty (the list scrolls); match any word when searching, e.g. "union" or "uco".
+  const list = q ? BANKS.filter((b) => b.name.toLowerCase().includes(q) || q.split(/\s+/).every((w) => b.name.toLowerCase().includes(w))) : BANKS;
   const exact = BANKS.some((b) => b.name.toLowerCase() === q);
   return (
     <label className="bpick">Bank or provider
