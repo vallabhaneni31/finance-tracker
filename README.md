@@ -73,3 +73,11 @@ tests/                   vitest
 ## Ideas for next
 
 Budgets per category · recurring entries (rent, SIPs) · CSV import from bank statements · CSV export · live investment values from Groww · multi-currency for USD payments from Upwork with the INR received · login rate limiting.
+
+## Pages
+
+Overview, Entries, Income, Savings & investments, Recurring and Settings, each at its own URL. Laptops get a top nav, phones a bottom tab bar.
+
+## Recurring entries
+
+Rules live in the `recurring` collection. Whenever the app loads entries (`GET /api/entries`) it posts every occurrence that has come due, dated on the rule's day (India time; days 29 to 31 fall back to the month's last day). No cron is needed because the dates are exact whenever the posting happens. A unique index on `entries {recurringId, period}` stops duplicates when requests race. Editing a rule changes future months only, pausing skips the paused months, and deleting a rule keeps what it already posted.

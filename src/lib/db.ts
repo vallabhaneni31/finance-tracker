@@ -18,6 +18,25 @@ export type EntryDoc = {
   client: string;
   sample: boolean;
   createdAt: Date;
+  /** Set on entries posted by a recurring rule. */
+  recurringId?: ObjectId;
+  /** YYYY-MM the recurring rule posted this entry for. */
+  period?: string;
+};
+export type RecurringDoc = {
+  _id: ObjectId;
+  userId: ObjectId;
+  kind: "exp" | "inc" | "sav" | "inv";
+  amt: number;
+  cat: string;
+  note: string;
+  client: string;
+  day: number;
+  start: string;
+  end: string;
+  active: boolean;
+  lastPosted: string;
+  createdAt: Date;
 };
 
 // Reuse one client across hot reloads and serverless invocations.
@@ -36,6 +55,9 @@ export async function db(): Promise<Db> {
     g._indexes = Promise.all([
       d.collection("users").createIndex({ email: 1 }, { unique: true }),
       d.collection("entries").createIndex({ userId: 1, date: -1 }),
+      // One posted entry per rule per month, even if two requests race.
+      d.collection("entries").createIndex({ recurringId: 1, period: 1 }, { unique: true, partialFilterExpression: { recurringId: { $exists: true } } }),
+      d.collection("recurring").createIndex({ userId: 1 }),
     ]).catch((e) => {
       g._indexes = undefined;
       throw e;
@@ -52,6 +74,27 @@ export async function entries(): Promise<Collection<EntryDoc>> {
   return (await db()).collection<EntryDoc>("entries");
 }
 
+export async function recurring(): Promise<Collection<RecurringDoc>> {
+  return (await db()).collection<RecurringDoc>("recurring");
+}
+
+export function toRule(d: RecurringDoc) {
+  return {
+    id: d._id.toHexString(),
+    kind: d.kind,
+    amt: d.amt,
+    cat: d.cat,
+    note: d.note,
+    client: d.client,
+    day: d.day,
+    start: d.start,
+    end: d.end,
+    active: d.active,
+    lastPosted: d.lastPosted,
+    createdAt: d.createdAt.getTime(),
+  };
+}
+
 export function toEntry(d: EntryDoc) {
   return {
     id: d._id.toHexString(),
@@ -62,6 +105,7 @@ export function toEntry(d: EntryDoc) {
     note: d.note,
     client: d.client,
     sample: d.sample,
+    recurring: !!d.recurringId,
     createdAt: d.createdAt.getTime(),
   };
 }

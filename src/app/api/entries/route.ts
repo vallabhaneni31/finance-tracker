@@ -3,13 +3,15 @@ import { ObjectId } from "mongodb";
 import { entries, toEntry } from "@/lib/db";
 import { entryInput } from "@/lib/schemas";
 import { bad, currentUserId, unauthorized } from "@/lib/auth";
+import { postDueRecurring } from "@/lib/post-recurring";
 
 export const dynamic = "force-dynamic";
 
-// GET /api/entries -> all of the user's entries, newest first.
+// GET /api/entries -> posts any recurring entries that came due, then returns all entries, newest first.
 export async function GET() {
   const userId = await currentUserId();
   if (!userId) return unauthorized();
+  await postDueRecurring(userId);
   const docs = await (await entries()).find({ userId }).sort({ date: -1, createdAt: -1 }).limit(20000).toArray();
   return NextResponse.json({ entries: docs.map(toEntry) });
 }
