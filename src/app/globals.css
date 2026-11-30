@@ -252,3 +252,9 @@ label.check input{width:18px;height:18px;min-height:0}
 .drop:hover{border-color:var(--blue);color:var(--blue)}
 .drop input{display:none}
 .atype.t-demat,.atype.t-deposit{color:#7c3aed;background:color-mix(in srgb,#7c3aed 10%,transparent);border-color:transparent}
+.lab{display:grid;gap:5px;font-size:13px;font-weight:500;color:var(--mute)}
+.rsel{width:100%;min-height:42px;cursor:pointer;color:var(--ink);font:15px var(--font-inter),sans-serif;text-align:left;padding-right:10px}
+.rsel>span:nth-child(2){flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.rsel .caret{color:var(--mute);font-size:12px}
+.blist button.on{background:var(--blue-soft);color:var(--blue)}
+.lab .blist{min-width:min(260px,80vw);right:auto}

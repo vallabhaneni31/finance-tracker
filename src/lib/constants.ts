@@ -3,7 +3,11 @@ export type Kind = (typeof KINDS)[number];
 
 export const CATEGORIES: Record<Kind, string[]> = {
   exp: ["Rent", "Food & groceries", "Eating out", "Transport", "Bills & recharge", "Subscriptions", "Shopping", "Health", "Family", "Work tools", "Travel", "Other"],
-  inc: ["Upwork", "Fiverr", "Contra", "Direct client", "Salary", "Interest & other"],
+  inc: [
+    "Upwork", "Fiverr", "Contra", "Freelancer.com", "Toptal", "PeoplePerHour", "Direct client",
+    "Rapido", "Uber", "Ola", "Swiggy", "Zomato", "Zepto", "Blinkit", "Urban Company", "Amazon Flex",
+    "YouTube", "Instagram", "Salary", "Rent received", "Interest & other",
+  ],
   sav: ["Emergency fund", "FD / RD", "Goal savings"],
   inv: ["Mutual fund SIP", "Stocks", "PPF", "NPS", "Gold", "Other"],
 };
@@ -27,7 +31,9 @@ export const THEMES = ["system", "light", "dark"] as const;
 export type Theme = (typeof THEMES)[number];
 
 /** Income sources that count as freelance income for client and tax insights. */
-export const FREELANCE_SOURCES = ["Upwork", "Fiverr", "Contra", "Direct client"];
+export const FREELANCE_SOURCES = ["Upwork", "Fiverr", "Contra", "Freelancer.com", "Toptal", "PeoplePerHour", "Direct client"];
+/** Delivery, ride and gig platforms (paid per trip or order). */
+export const GIG_SOURCES = ["Rapido", "Uber", "Ola", "Swiggy", "Zomato", "Zepto", "Blinkit", "Urban Company", "Amazon Flex"];
 
 /** How many months of spending the emergency fund should cover. */
 export const EMERGENCY_MONTHS = 6;

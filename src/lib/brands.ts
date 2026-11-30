@@ -91,12 +91,34 @@ export const SUBSCRIPTIONS: (Brand & { cat: string })[] = [
   { name: "Cult.fit", domain: "cult.fit", cat: "Health" },
 ];
 
-const all = [...BANKS, ...SUBSCRIPTIONS];
+/** Income platforms, keyed by the income source name used in the app. */
+export const INCOME_BRANDS: Brand[] = [
+  { name: "Upwork", domain: "upwork.com" },
+  { name: "Fiverr", domain: "fiverr.com" },
+  { name: "Contra", domain: "contra.com" },
+  { name: "Freelancer.com", domain: "freelancer.com" },
+  { name: "Toptal", domain: "toptal.com" },
+  { name: "PeoplePerHour", domain: "peopleperhour.com" },
+  { name: "Rapido", domain: "rapido.bike" },
+  { name: "Uber", domain: "uber.com" },
+  { name: "Ola", domain: "olacabs.com" },
+  { name: "Swiggy", domain: "swiggy.com" },
+  { name: "Zomato", domain: "zomato.com" },
+  { name: "Zepto", domain: "zeptonow.com" },
+  { name: "Blinkit", domain: "blinkit.com" },
+  { name: "Urban Company", domain: "urbancompany.com" },
+  { name: "Amazon Flex", domain: "amazon.in" },
+  { name: "YouTube", domain: "youtube.com" },
+  { name: "Instagram", domain: "instagram.com" },
+];
+
+const all = [...INCOME_BRANDS, ...BANKS, ...SUBSCRIPTIONS];
 /** The brand whose name appears in the text, e.g. "HDFC Bank" for "HDFC Millennia" or "Netflix" for a note. */
 export function findBrand(...texts: (string | undefined)[]): Brand | undefined {
   const t = texts.filter(Boolean).join(" ").toLowerCase();
   if (!t) return undefined;
-  return all.find((b) => t.includes(b.name.toLowerCase())) || all.find((b) => t.includes(b.name.split(" ")[0].toLowerCase()) && b.name.split(" ")[0].length > 2);
+  const word = (w: string) => new RegExp(`(^|[^a-z0-9])${w.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}($|[^a-z0-9])`);
+  return all.find((b) => word(b.name.toLowerCase()).test(t)) || all.find((b) => b.name.split(" ")[0].length > 2 && word(b.name.split(" ")[0].toLowerCase()).test(t));
 }
 
 /** Logo image for a website, from Google's public favicon service. */
