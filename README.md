@@ -81,3 +81,11 @@ Overview, Entries, Income, Savings & investments, Recurring and Settings, each a
 ## Recurring entries
 
 Rules live in the `recurring` collection. Whenever the app loads entries (`GET /api/entries`) it posts every occurrence that has come due, dated on the rule's day (India time; days 29 to 31 fall back to the month's last day). No cron is needed because the dates are exact whenever the posting happens. A unique index on `entries {recurringId, period}` stops duplicates when requests race. Editing a rule changes future months only, pausing skips the paused months, and deleting a rule keeps what it already posted.
+
+## Accounts and transfers
+
+Each entry and recurring rule belongs to an account (`accounts` collection: savings, current, credit card, cash or wallet, with an opening balance; cards store what is owed as a negative). The first time a user loads data, a "Main account" is created and every existing entry and rule is moved into it. Balances are opening balance + income − spending − savings − investments ± transfers (`transfers` collection). Transfers move money between accounts and never count as income or spending. Accounts with history can be archived but not deleted.
+
+## Theme
+
+Light, dark or system, saved in `settings.theme` and mirrored in `localStorage` so the page paints in the right theme before data loads.

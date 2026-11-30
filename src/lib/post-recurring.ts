@@ -18,7 +18,7 @@ export async function postDueRecurring(userId: ObjectId, onlyRule?: RecurringDoc
     if (!due.length) continue;
     const now = Date.now();
     const docs = due.map((o, i) => ({
-      _id: new ObjectId(), userId, kind: r.kind, amt: r.amt, date: o.date, cat: r.cat, note: r.note, client: r.client,
+      _id: new ObjectId(), userId, kind: r.kind, amt: r.amt, date: o.date, cat: r.cat, note: r.note, client: r.client, ...(r.accountId ? { accountId: r.accountId } : {}),
       sample: false, createdAt: new Date(now + i), recurringId: r._id, period: o.period,
     }));
     try {

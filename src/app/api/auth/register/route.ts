@@ -18,7 +18,7 @@ export async function POST(req: Request) {
   const { email, password } = parsed.data;
   const _id = new ObjectId();
   try {
-    await (await users()).insertOne({ _id, email, passwordHash: await bcrypt.hash(password, 12), settings: { efStart: 0 }, createdAt: new Date() });
+    await (await users()).insertOne({ _id, email, passwordHash: await bcrypt.hash(password, 12), settings: { efStart: 0, theme: "system" }, createdAt: new Date() });
   } catch (e) {
     if (e instanceof MongoServerError && e.code === 11000) return bad("An account with this email already exists", 409);
     throw e;

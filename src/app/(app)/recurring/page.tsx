@@ -12,7 +12,7 @@ import { api, type NewRule } from "@/components/api";
 const PER: Record<Kind, string> = { exp: "Fixed costs", inc: "Recurring income", sav: "Auto-savings", inv: "SIPs & investments" };
 
 export default function Recurring() {
-  const { rules, setRules, entries, reload, flash } = useLedger();
+  const { rules, setRules, entries, reload, flash, accounts, defaultAccount } = useLedger();
   const [editing, setEditing] = useState<Rule | null>(null);
   const today = todayIST();
   const thisMonth = today.slice(0, 7);
@@ -61,7 +61,7 @@ export default function Recurring() {
 
   return (
     <>
-      <Hero title="Recurring" sub="Rent, SIPs, subscriptions and retainers. Set them once and they post themselves on the day each month.">
+      <Hero title="Recurring" accountsFilter={false} sub="Rent, SIPs, subscriptions and retainers. Set them once and they post themselves on the day each month.">
         <div className="kpis">
           {KINDS.map((k) => <div className="kpi" key={k}><span>{PER[k]}</span><div className="big">{inr(perMonth[k])}</div><small>a month</small></div>)}
         </div>
@@ -90,7 +90,7 @@ export default function Recurring() {
             </ul>
           </section>
           <div className="stick">
-            <RuleForm editing={editing} clients={clients} onSubmit={save} onCancel={() => setEditing(null)} />
+            <RuleForm editing={editing} clients={clients} accounts={accounts} defaultAccount={defaultAccount} onSubmit={save} onCancel={() => setEditing(null)} />
           </div>
         </div>
       </main>

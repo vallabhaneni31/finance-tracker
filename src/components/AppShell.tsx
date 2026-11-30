@@ -14,6 +14,10 @@ const ICON: Record<string, React.ReactNode> = {
   rep: <>{P("M17 2l4 4-4 4M3 11V9a3 3 0 0 1 3-3h15M7 22l-4-4 4-4M21 13v2a3 3 0 0 1-3 3H3")}</>,
   cog: <>{P("M12 15a3 3 0 1 0 0-6 3 3 0 0 0 0 6z")}{P("M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z")}</>,
   out: <>{P("M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4M16 17l5-5-5-5M21 12H9")}</>,
+  bank: <>{P("M3 10h18M5 10v8M9.5 10v8M14.5 10v8M19 10v8M3 21h18M12 3 3 8h18z")}</>,
+  sun: <>{P("M12 17a5 5 0 1 0 0-10 5 5 0 0 0 0 10zM12 1v2M12 21v2M4.2 4.2l1.4 1.4M18.4 18.4l1.4 1.4M1 12h2M21 12h2M4.2 19.8l1.4-1.4M18.4 5.6l1.4-1.4")}</>,
+  moon: <>{P("M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z")}</>,
+  auto: <>{P("M12 21a9 9 0 1 0 0-18v18z")}{P("M12 3a9 9 0 0 1 0 18")}</>,
   menu: <>{P("M3 6h18M3 12h18M3 18h18")}</>,
   close: <>{P("M18 6 6 18M6 6l12 12")}</>,
   collapse: <>{P("M11 17l-5-5 5-5M18 17l-5-5 5-5")}</>,
@@ -23,6 +27,7 @@ export const Icon = ({ name }: { name: string }) => <svg className="ic" viewBox=
 const GROUPS = [
   { title: "", items: [{ href: "/", label: "Dashboard", icon: "home" }] },
   { title: "Money", items: [
+    { href: "/accounts", label: "Accounts", icon: "bank" },
     { href: "/entries", label: "Transactions", icon: "list" },
     { href: "/income", label: "Income", icon: "inc" },
     { href: "/savings", label: "Savings & investments", icon: "sav" },
@@ -35,7 +40,10 @@ const isActive = (path: string, href: string) => (href === "/" ? path === "/" : 
 
 function Shell({ children }: { children: React.ReactNode }) {
   const path = usePathname();
-  const { toast, clearToast, email } = useLedger();
+  const { toast, clearToast, email, settings, setTheme } = useLedger();
+  const theme = settings.theme;
+  const nextTheme = theme === "system" ? "light" : theme === "light" ? "dark" : "system";
+  const themeLabel = theme === "system" ? "Theme: system" : theme === "light" ? "Theme: light" : "Theme: dark";
   const [collapsed, setCollapsed] = useState(false);
   const [open, setOpen] = useState(false);
 
@@ -84,6 +92,9 @@ function Shell({ children }: { children: React.ReactNode }) {
             <span className="avatar" aria-hidden="true">{(email[0] || "?").toUpperCase()}</span>
             <span className="lbl ue">{email || "…"}</span>
           </div>
+          <button className="sbtn" onClick={() => setTheme(nextTheme)} title={`${themeLabel}. Click for ${nextTheme}.`}>
+            <Icon name={theme === "light" ? "sun" : theme === "dark" ? "moon" : "auto"} /><span className="lbl">{themeLabel}</span>
+          </button>
           <button className="sbtn" onClick={logout} title="Sign out"><Icon name="out" /><span className="lbl">Sign out</span></button>
           <button className="sbtn collapse" onClick={toggleCollapse} aria-label={collapsed ? "Expand sidebar" : "Collapse sidebar"} title={collapsed ? "Expand sidebar" : "Collapse sidebar"}>
             <Icon name="collapse" /><span className="lbl">Collapse</span>

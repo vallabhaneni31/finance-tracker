@@ -1,7 +1,7 @@
 "use client";
 import Link from "next/link";
 import { EMERGENCY_MONTHS } from "@/lib/constants";
-import { avgSpend, emergencyFund, groupSum, inMonth, inr, inrShort, insights, monthName, monthShort, shiftMonth, totals } from "@/lib/finance";
+import { accountBalances, avgSpend, emergencyFund, groupSum, inMonth, inr, inrShort, insights, monthName, monthShort, shiftMonth, totals } from "@/lib/finance";
 import { nextDate, todayIST } from "@/lib/recurring";
 import BarList from "@/components/BarList";
 import CashFlowChart from "@/components/CashFlowChart";
@@ -11,7 +11,7 @@ import { useLedger } from "@/components/Ledger";
 import { api } from "@/components/api";
 
 export default function Overview() {
-  const { status, entries, rules, settings, month, setMonth, reload, flash } = useLedger();
+  const { status, visible: entries, entries: allEntries, rules, settings, month, setMonth, reload, flash, accounts, transfers, accountFilter } = useLedger();
   const s = totals(entries, month), p = totals(entries, shiftMonth(month, -1));
   const left = s.inc - s.exp, rate = s.inc > 0 ? left / s.inc : null;
   const monthEntries = inMonth(entries, month);
@@ -29,7 +29,10 @@ export default function Overview() {
   const today = todayIST();
   const upcoming = rules.filter((r) => r.active).map((r) => ({ r, d: nextDate(r, today) })).filter((x) => x.d).sort((a, b) => a.d.localeCompare(b.d)).slice(0, 5);
   const recent = [...monthEntries].sort((a, b) => b.date.localeCompare(a.date) || b.createdAt - a.createdAt).slice(0, 6);
-  const hasSample = entries.some((e) => e.sample);
+  const hasSample = allEntries.some((e) => e.sample);
+  const bal = accountBalances(accounts, allEntries, transfers, today);
+  const activeAccts = accounts.filter((a) => !a.archived);
+  const totalBal = activeAccts.reduce((t, a) => t + (bal.get(a.id) || 0), 0);
 
   async function sample(load: boolean) {
     try { if (load) await api.loadSample(); else await api.clearSample(); await reload(); }
@@ -53,8 +56,9 @@ export default function Overview() {
       </Hero>
       <main className="band">
         <div className="wrap">
+          {accountFilter && <div className="banner"><span>Showing one account: {accounts.find((a) => a.id === accountFilter)?.name}.</span></div>}
           {hasSample && <div className="banner"><span>You are looking at sample data.</span><button className="link" onClick={() => sample(false)}>Clear sample data</button></div>}
-          {status === "ready" && !entries.length && (
+          {status === "ready" && !allEntries.length && (
             <div className="banner"><span>Nothing logged yet. Add your first entry, or load six months of sample data to explore.</span>
               <span className="acts"><Link className="link" href="/entries">Add an entry</Link><button className="link" onClick={() => sample(true)}>Load sample data</button></span></div>
           )}
@@ -70,6 +74,18 @@ export default function Overview() {
                 <span><i style={{ background: "var(--acc)" }} />Selected month</span>
               </div>
             </section>
+            <div className="grid" style={{ alignContent: "start" }}>
+            <section className="card">
+              <div className="h2row"><h2>Accounts</h2><Link className="link" href="/accounts">Manage</Link></div>
+              <ul className="alist">
+                {activeAccts.map((a) => {
+                  const v = bal.get(a.id) || 0;
+                  return <li key={a.id} className={accountFilter === a.id ? "sel" : ""}><span>{a.name}{a.bank ? <small>{a.bank}</small> : null}</span><b className={v < 0 ? "neg" : ""}>{inr(v)}</b></li>;
+                })}
+                {activeAccts.length > 1 && <li className="tot"><span>Total</span><b className={totalBal < 0 ? "neg" : ""}>{inr(totalBal)}</b></li>}
+              </ul>
+              {activeAccts.length < 2 && <p className="note">Have more than one bank, a credit card or cash? <Link className="link" href="/accounts">Add accounts</Link> to track each balance.</p>}
+            </section>
             <section className="card">
               <div className="h2row"><h2>Coming up</h2><Link className="link" href="/recurring">Manage</Link></div>
               {upcoming.length ? (
@@ -78,6 +94,7 @@ export default function Overview() {
                 ))}</ul>
               ) : <p className="note">Set up rent, SIPs and subscriptions once on the <Link className="link" href="/recurring">Recurring</Link> page and they post themselves each month.</p>}
             </section>
+            </div>
           </div>
 
           <div className="grid g3 mt">

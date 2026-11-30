@@ -1,6 +1,6 @@
 // Pure calculations shared by the dashboard and tests. No I/O here.
 import { EMERGENCY_MONTHS, FREELANCE_SOURCES, TARGET_SAVINGS_RATE, type Kind } from "./constants";
-import type { Entry, Settings } from "./types";
+import type { Account, Entry, Settings, Transfer } from "./types";
 
 export const MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
 
@@ -54,7 +54,7 @@ export function avgSpend(es: Entry[], k: string): number {
 }
 
 /** Emergency fund balance at the end of month k. */
-export function emergencyFund(es: Entry[], settings: Settings, k: string): number {
+export function emergencyFund(es: Entry[], settings: Pick<Settings, "efStart">, k: string): number {
   const end = k + "-31";
   return (
     (settings.efStart || 0) +
@@ -62,9 +62,22 @@ export function emergencyFund(es: Entry[], settings: Settings, k: string): numbe
   );
 }
 
+/**
+ * Balance of each account at the end of `upto` (YYYY-MM-DD). Income adds; spending, savings and
+ * investments leave the account (into an FD, fund or the shop); transfers move money between accounts.
+ * Entries with no account count against `fallbackId`.
+ */
+export function accountBalances(accounts: Account[], es: Entry[], ts: Transfer[], upto = "9999-12-31", fallbackId = accounts[0]?.id): Map<string, number> {
+  const m = new Map(accounts.map((a) => [a.id, a.opening]));
+  const add = (id: string | undefined, v: number) => { if (id && m.has(id)) m.set(id, m.get(id)! + v); };
+  for (const e of es) if (e.date <= upto) add(e.accountId || fallbackId, e.kind === "inc" ? e.amt : -e.amt);
+  for (const t of ts) if (t.date <= upto) { add(t.from, -t.amt); add(t.to, t.amt); }
+  return m;
+}
+
 export type Insight = { tone: "ok" | "warn" | ""; title: string; body: string };
 
-export function insights(es: Entry[], settings: Settings, k: string): Insight[] {
+export function insights(es: Entry[], settings: Pick<Settings, "efStart">, k: string): Insight[] {
   const out: Insight[] = [];
   const s = totals(es, k), mon = monthShort(k);
   const avg = avgSpend(es, k), have = emergencyFund(es, settings, k);

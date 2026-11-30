@@ -12,7 +12,7 @@ import { api } from "@/components/api";
 const FILTER: Record<Kind, string> = { exp: "Spent", inc: "Income", sav: "Saved", inv: "Invested" };
 
 export default function Entries() {
-  const { entries, setEntries, month, setMonth, flash } = useLedger();
+  const { visible: entries, setEntries, month, setMonth, flash, accounts, defaultAccount } = useLedger();
   const [editing, setEditing] = useState<Entry | null>(null);
   const [filter, setFilter] = useState<Kind | "all">("all");
   const [q, setQ] = useState("");
@@ -53,7 +53,7 @@ export default function Entries() {
       setEntries((es) => es.filter((x) => x.id !== e.id));
       if (editing?.id === e.id) setEditing(null);
       flash(`Deleted ${inr(e.amt)} ${e.cat}`, async () => {
-        const back = await api.create({ kind: e.kind, amt: e.amt, date: e.date, cat: e.cat, note: e.note, client: e.client });
+        const back = await api.create({ kind: e.kind, amt: e.amt, date: e.date, cat: e.cat, note: e.note, client: e.client, accountId: e.accountId });
         setEntries((es) => [back, ...es]);
       });
     } catch (err) {
@@ -88,7 +88,7 @@ export default function Entries() {
             />
           </section>
           <div className="stick">
-            <EntryForm editing={editing} defaultDate={defaultDate} clients={clients} onSubmit={save} onCancel={() => setEditing(null)} />
+            <EntryForm editing={editing} defaultDate={defaultDate} clients={clients} accounts={accounts} defaultAccount={defaultAccount} onSubmit={save} onCancel={() => setEditing(null)} />
             {editing?.recurring && <p className="note" style={{ marginTop: 8 }}>This entry was posted by a recurring rule. Changing it here only changes this month.</p>}
           </div>
         </div>

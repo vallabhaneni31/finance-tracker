@@ -8,7 +8,7 @@ import { useLedger } from "@/components/Ledger";
 import { api } from "@/components/api";
 
 export default function Savings() {
-  const { entries, settings, setSettings, month, flash, status } = useLedger();
+  const { visible: entries, settings, setSettings, month, flash, status } = useLedger();
   const [efInput, setEfInput] = useState("");
   const timer = useRef<ReturnType<typeof setTimeout>>(undefined);
   useEffect(() => { if (status === "ready") setEfInput(settings.efStart ? String(settings.efStart) : ""); }, [status]); // eslint-disable-line react-hooks/exhaustive-deps
@@ -26,7 +26,7 @@ export default function Savings() {
     clearTimeout(timer.current);
     timer.current = setTimeout(async () => {
       const s = { efStart: Math.max(0, parseFloat(val) || 0) };
-      setSettings(s);
+      setSettings({ ...settings, ...s });
       try { await api.saveSettings(s); flash("Saved"); } catch (err) { flash((err as Error).message); }
     }, 700);
   }

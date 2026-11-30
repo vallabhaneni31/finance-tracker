@@ -6,7 +6,7 @@ import Hero from "@/components/Hero";
 import { useLedger } from "@/components/Ledger";
 
 export default function Income() {
-  const { entries, month } = useLedger();
+  const { visible: entries, month } = useLedger();
   const inc = entries.filter((e) => e.kind === "inc");
   const thisMonth = totals(entries, month).inc;
   const last12 = [...Array(12)].map((_, i) => shiftMonth(month, -i));

@@ -1,5 +1,5 @@
 import { NextResponse } from "next/server";
-import { oid, recurring, toRule } from "@/lib/db";
+import { oid, recurring, resolveAccount, toRule } from "@/lib/db";
 import { ruleInput } from "@/lib/schemas";
 import { postDueRecurring } from "@/lib/post-recurring";
 import { shiftMonth } from "@/lib/finance";
@@ -22,7 +22,9 @@ export async function PUT(req: Request, { params }: Ctx) {
   // Resuming skips the paused months: only this month onward can post.
   const lastMonth = shiftMonth(todayIST().slice(0, 7), -1);
   const skip = !before.active && parsed.data.active && before.lastPosted < lastMonth ? { lastPosted: lastMonth } : {};
-  const doc = await col.findOneAndUpdate({ _id, userId }, { $set: { ...parsed.data, ...skip } }, { returnDocument: "after" });
+  const accountId = await resolveAccount(userId, parsed.data.accountId);
+  if (!accountId) return bad("Unknown account");
+  const doc = await col.findOneAndUpdate({ _id, userId }, { $set: { ...parsed.data, accountId, ...skip } }, { returnDocument: "after" });
   if (!doc) return bad("Not found", 404);
   const posted = await postDueRecurring(userId, doc);
   const fresh = await col.findOne({ _id });

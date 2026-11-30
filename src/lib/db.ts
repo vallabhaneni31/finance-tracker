@@ -4,7 +4,7 @@ type UserDoc = {
   _id: ObjectId;
   email: string;
   passwordHash: string;
-  settings: { efStart: number };
+  settings: { efStart: number; theme?: "system" | "light" | "dark" };
   createdAt: Date;
 };
 export type EntryDoc = {
@@ -18,6 +18,7 @@ export type EntryDoc = {
   client: string;
   sample: boolean;
   createdAt: Date;
+  accountId?: ObjectId;
   /** Set on entries posted by a recurring rule. */
   recurringId?: ObjectId;
   /** YYYY-MM the recurring rule posted this entry for. */
@@ -31,6 +32,7 @@ export type RecurringDoc = {
   cat: string;
   note: string;
   client: string;
+  accountId?: ObjectId;
   day: number;
   start: string;
   end: string;
@@ -64,6 +66,8 @@ export async function db(): Promise<Db> {
       // One posted entry per rule per month, even if two requests race.
       d.collection("entries").createIndex({ recurringId: 1, period: 1 }, { unique: true, partialFilterExpression: { recurringId: { $exists: true } } }),
       d.collection("recurring").createIndex({ userId: 1 }),
+      d.collection("accounts").createIndex({ userId: 1 }),
+      d.collection("transfers").createIndex({ userId: 1, date: -1 }),
     ]).catch((e) => {
       g._indexes = undefined;
       throw e;
@@ -80,6 +84,63 @@ export async function entries(): Promise<Collection<EntryDoc>> {
   return (await db()).collection<EntryDoc>("entries");
 }
 
+export type AccountDoc = {
+  _id: ObjectId;
+  userId: ObjectId;
+  name: string;
+  bank: string;
+  type: "savings" | "current" | "credit" | "cash" | "wallet";
+  opening: number;
+  archived: boolean;
+  createdAt: Date;
+};
+export type TransferDoc = { _id: ObjectId; userId: ObjectId; from: ObjectId; to: ObjectId; amt: number; date: string; note: string; createdAt: Date };
+
+export async function accounts(): Promise<Collection<AccountDoc>> {
+  return (await db()).collection<AccountDoc>("accounts");
+}
+export async function transfers(): Promise<Collection<TransferDoc>> {
+  return (await db()).collection<TransferDoc>("transfers");
+}
+export const toAccount = (d: AccountDoc) => ({
+  id: d._id.toHexString(), name: d.name, bank: d.bank, type: d.type, opening: d.opening, archived: d.archived, createdAt: d.createdAt.getTime(),
+});
+export const toTransfer = (d: TransferDoc) => ({
+  id: d._id.toHexString(), from: d.from.toHexString(), to: d.to.toHexString(), amt: d.amt, date: d.date, note: d.note, createdAt: d.createdAt.getTime(),
+});
+
+/** The user's account with this id, or null. Guards every write that names an account. */
+export async function ownAccount(userId: ObjectId, id: string | undefined): Promise<AccountDoc | null> {
+  const _id = id ? oid(id) : null;
+  return _id ? (await accounts()).findOne({ _id, userId }) : null;
+}
+
+/**
+ * Makes sure the user has at least one account and that every entry and rule belongs to one.
+ * The first run creates "Main account" and moves all existing data into it, so nothing breaks.
+ */
+export async function ensureAccounts(userId: ObjectId): Promise<ObjectId> {
+  const col = await accounts();
+  let first = await col.find({ userId, archived: false }).sort({ createdAt: 1 }).limit(1).next();
+  if (!first) first = await col.find({ userId }).sort({ createdAt: 1 }).limit(1).next();
+  if (!first) {
+    first = { _id: new ObjectId(), userId, name: "Main account", bank: "", type: "savings", opening: 0, archived: false, createdAt: new Date() };
+    await col.insertOne(first);
+  }
+  const none = { userId, accountId: { $exists: false } };
+  await Promise.all([
+    (await entries()).updateMany(none, { $set: { accountId: first._id } }),
+    (await recurring()).updateMany(none, { $set: { accountId: first._id } }),
+  ]);
+  return first._id;
+}
+
+/** The account id to store: the named one if it is the user's, the default if none was named, null if invalid. */
+export async function resolveAccount(userId: ObjectId, id: string | undefined): Promise<ObjectId | null> {
+  if (!id) return ensureAccounts(userId);
+  return (await ownAccount(userId, id))?._id ?? null;
+}
+
 export async function recurring(): Promise<Collection<RecurringDoc>> {
   return (await db()).collection<RecurringDoc>("recurring");
 }
@@ -92,6 +153,7 @@ export function toRule(d: RecurringDoc) {
     cat: d.cat,
     note: d.note,
     client: d.client,
+    accountId: d.accountId?.toHexString(),
     day: d.day,
     start: d.start,
     end: d.end,
@@ -111,6 +173,7 @@ export function toEntry(d: EntryDoc) {
     note: d.note,
     client: d.client,
     sample: d.sample,
+    accountId: d.accountId?.toHexString(),
     recurring: !!d.recurringId,
     createdAt: d.createdAt.getTime(),
   };

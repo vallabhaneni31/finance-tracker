@@ -1,5 +1,5 @@
-import type { Entry, Rule, Settings } from "@/lib/types";
-import type { EntryInput, RuleInput } from "@/lib/schemas";
+import type { Account, Entry, Rule, Settings, Transfer } from "@/lib/types";
+import type { AccountInput, EntryInput, RuleInput, TransferInput } from "@/lib/schemas";
 
 async function call<T>(url: string, init?: RequestInit): Promise<T> {
   const res = await fetch(url, { ...init, headers: { "content-type": "application/json", ...(init?.headers || {}) } });
@@ -21,12 +21,19 @@ export const api = {
   update: (id: string, e: NewEntry) => call<{ entry: Entry }>(`/api/entries/${id}`, { method: "PUT", body: JSON.stringify(e) }).then((r) => r.entry),
   remove: (id: string) => call<{ ok: true }>(`/api/entries/${id}`, { method: "DELETE" }),
   settings: () => call<{ email: string; settings: Settings }>("/api/settings"),
-  saveSettings: (s: Settings) => call<{ settings: Settings }>("/api/settings", { method: "PUT", body: JSON.stringify(s) }),
+  saveSettings: (s: Partial<Settings>) => call<{ settings: Settings }>("/api/settings", { method: "PUT", body: JSON.stringify(s) }),
   loadSample: () => call<{ ok: true }>("/api/sample", { method: "POST" }),
   clearSample: () => call<{ deleted: number }>("/api/sample", { method: "DELETE" }),
   rules: () => call<{ rules: Rule[] }>("/api/recurring").then((r) => r.rules),
   createRule: (r: NewRule) => call<{ rule: Rule; posted: number }>("/api/recurring", { method: "POST", body: JSON.stringify(r) }),
   updateRule: (id: string, r: NewRule) => call<{ rule: Rule; posted: number }>(`/api/recurring/${id}`, { method: "PUT", body: JSON.stringify(r) }),
   removeRule: (id: string) => call<{ ok: true }>(`/api/recurring/${id}`, { method: "DELETE" }),
+  accounts: () => call<{ accounts: Account[] }>("/api/accounts").then((r) => r.accounts),
+  createAccount: (a: Omit<AccountInput, "bank" | "archived"> & { bank?: string; archived?: boolean }) => call<{ account: Account }>("/api/accounts", { method: "POST", body: JSON.stringify(a) }).then((r) => r.account),
+  updateAccount: (id: string, a: AccountInput) => call<{ account: Account }>(`/api/accounts/${id}`, { method: "PUT", body: JSON.stringify(a) }).then((r) => r.account),
+  removeAccount: (id: string) => call<{ ok: true }>(`/api/accounts/${id}`, { method: "DELETE" }),
+  transfers: () => call<{ transfers: Transfer[] }>("/api/transfers").then((r) => r.transfers),
+  createTransfer: (t: Omit<TransferInput, "note"> & { note?: string }) => call<{ transfer: Transfer }>("/api/transfers", { method: "POST", body: JSON.stringify(t) }).then((r) => r.transfer),
+  removeTransfer: (id: string) => call<{ ok: true }>(`/api/transfers/${id}`, { method: "DELETE" }),
   logout: () => call<{ ok: true }>("/api/auth/logout", { method: "POST" }),
 };

@@ -10,7 +10,7 @@ export async function GET() {
   if (!userId) return unauthorized();
   const u = await (await users()).findOne({ _id: userId }, { projection: { email: 1, settings: 1 } });
   if (!u) return unauthorized();
-  return NextResponse.json({ email: u.email, settings: { efStart: u.settings?.efStart ?? 0 } });
+  return NextResponse.json({ email: u.email, settings: { efStart: u.settings?.efStart ?? 0, theme: u.settings?.theme ?? "system" } });
 }
 
 export async function PUT(req: Request) {
@@ -18,6 +18,9 @@ export async function PUT(req: Request) {
   if (!userId) return unauthorized();
   const parsed = settingsInput.safeParse(await req.json().catch(() => null));
   if (!parsed.success) return bad("Invalid settings");
-  await (await users()).updateOne({ _id: userId }, { $set: { settings: parsed.data } });
-  return NextResponse.json({ settings: parsed.data });
+  // Merge: each field saves on its own.
+  const set = Object.fromEntries(Object.entries(parsed.data).map(([k, v]) => [`settings.${k}`, v]));
+  const u = await (await users()).findOneAndUpdate({ _id: userId }, { $set: set }, { returnDocument: "after" });
+  if (!u) return unauthorized();
+  return NextResponse.json({ settings: { efStart: u.settings?.efStart ?? 0, theme: u.settings?.theme ?? "system" } });
 }

@@ -66,3 +66,21 @@ describe("validation and sample data", () => {
     }
   });
 });
+
+import { accountBalances } from "@/lib/finance";
+describe("accountBalances", () => {
+  const acc = (id: string, opening: number) => ({ id, name: id, bank: "", type: "savings" as const, opening, archived: false, createdAt: 0 });
+  const ent = (accountId: string | undefined, kind: "inc" | "exp" | "sav" | "inv", amt: number, date = "2026-11-10") =>
+    ({ id: Math.random().toString(), kind, amt, date, cat: "x", note: "", client: "", sample: false, createdAt: 0, accountId });
+  it("adds income, subtracts the rest, applies transfers and opening balances", () => {
+    const m = accountBalances([acc("a", 1000), acc("card", -2000)],
+      [ent("a", "inc", 50000), ent("a", "exp", 5000), ent("a", "inv", 10000), ent("card", "exp", 3000), ent(undefined, "exp", 100)],
+      [{ id: "t", from: "a", to: "card", amt: 5000, date: "2026-11-20", note: "", createdAt: 0 }]);
+    expect(m.get("a")).toBe(1000 + 50000 - 5000 - 10000 - 100 - 5000);
+    expect(m.get("card")).toBe(-2000 - 3000 + 5000);
+  });
+  it("respects the cut-off date", () => {
+    const m = accountBalances([acc("a", 0)], [ent("a", "inc", 100, "2026-12-01")], [], "2026-11-30");
+    expect(m.get("a")).toBe(0);
+  });
+});
