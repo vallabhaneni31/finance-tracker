@@ -32,7 +32,7 @@ export type Rule = {
   createdAt: number;
 };
 
-export type Settings = { efStart: number; theme: Theme };
+export type Settings = { efStart: number; theme: Theme; cats: Partial<Record<Kind, string[]>> };
 
 export type Account = {
   id: string;
@@ -43,6 +43,20 @@ export type Account = {
   opening: number;
   archived: boolean;
   createdAt: number;
+};
+
+export type Holding = {
+  id: string;
+  type: "stock" | "mf";
+  code: string;
+  name: string;
+  isin: string;
+  qty: number;
+  avg: number;
+  /** Latest price or NAV, null if no source answered. */
+  price: number | null;
+  prev: number | null;
+  asOf: string;
 };
 
 export type Transfer = { id: string; from: string; to: string; amt: number; date: string; note: string; createdAt: number };

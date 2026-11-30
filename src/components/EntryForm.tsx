@@ -2,6 +2,8 @@
 import { useEffect, useRef, useState } from "react";
 import { CAT_LABEL, CATEGORIES, KIND_LABEL, KINDS, type Kind } from "@/lib/constants";
 import type { Account, Entry } from "@/lib/types";
+import CategorySelect from "./CategorySelect";
+import { useLedger } from "./Ledger";
 
 export type FormValues = { kind: Kind; amt: number; date: string; cat: string; note: string; client: string; accountId: string };
 
@@ -36,9 +38,10 @@ export default function EntryForm({ editing, defaultDate, clients, accounts, def
     }
   }, [editing, defaultDate, defaultAccount]);
 
+  const { settings } = useLedger();
   function pickKind(k: Kind) {
     setKind(k);
-    if (!CATEGORIES[k].includes(cat)) setCat(CATEGORIES[k][0]);
+    if (!CATEGORIES[k].includes(cat) && !(settings.cats?.[k] || []).includes(cat)) setCat(CATEGORIES[k][0]);
   }
 
   async function submit(e: React.FormEvent) {
@@ -65,11 +68,7 @@ export default function EntryForm({ editing, defaultDate, clients, accounts, def
           <label>Date<input type="date" required value={date} onChange={(e) => setDate(e.target.value)} /></label>
         </div>
         <div className="row2">
-          <label>{CAT_LABEL[kind]}
-            <select value={cat} onChange={(e) => setCat(e.target.value)}>
-              {CATEGORIES[kind].map((c) => <option key={c}>{c}</option>)}
-            </select>
-          </label>
+          <CategorySelect kind={kind} label={CAT_LABEL[kind]} value={cat} onChange={setCat} />
           <label>{kind === "inc" ? "Paid into" : "Paid from"}
             <select value={accountId} onChange={(e) => setAccountId(e.target.value)}>
               {accounts.filter((a) => !a.archived || a.id === accountId).map((a) => <option key={a.id} value={a.id}>{a.name}</option>)}

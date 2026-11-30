@@ -1,6 +1,6 @@
 import { NextResponse } from "next/server";
 import { ObjectId } from "mongodb";
-import { recurring, resolveAccount, toRule } from "@/lib/db";
+import { recurring, rememberCategory, resolveAccount, toRule } from "@/lib/db";
 import { ruleInput } from "@/lib/schemas";
 import { postDueRecurring } from "@/lib/post-recurring";
 import { bad, currentUserId, unauthorized } from "@/lib/auth";
@@ -22,6 +22,7 @@ export async function POST(req: Request) {
   if (!parsed.success) return bad(parsed.error.issues[0]?.message || "Invalid recurring entry");
   const accountId = await resolveAccount(userId, parsed.data.accountId);
   if (!accountId) return bad("Unknown account");
+  await rememberCategory(userId, parsed.data.kind, parsed.data.cat);
   const doc = { _id: new ObjectId(), userId, ...parsed.data, accountId, lastPosted: "", createdAt: new Date() };
   await (await recurring()).insertOne(doc);
   const posted = await postDueRecurring(userId, doc);

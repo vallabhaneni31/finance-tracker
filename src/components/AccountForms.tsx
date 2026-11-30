@@ -3,6 +3,7 @@ import { useEffect, useState } from "react";
 import { ACCOUNT_TYPE_LABEL, ACCOUNT_TYPES, type AccountType } from "@/lib/constants";
 import { isoDate } from "@/lib/finance";
 import type { Account } from "@/lib/types";
+import BankPicker from "./BankPicker";
 
 export type AccountValues = { name: string; bank: string; type: AccountType; opening: number; archived: boolean };
 
@@ -41,15 +42,13 @@ export function AccountForm({ editing, onSubmit, onCancel }: {
     <section className="card" id="account-form">
       <h2>{editing ? "Edit account" : "Add an account"}</h2>
       <form onSubmit={submit} style={{ marginTop: 14 }}>
-        <div className="row2">
-          <label>Name<input required maxLength={40} placeholder="e.g. HDFC Salary" value={name} onChange={(e) => setName(e.target.value)} /></label>
-          <label>Bank or provider<input maxLength={40} placeholder="Optional" value={bank} onChange={(e) => setBank(e.target.value)} /></label>
-        </div>
         <label>Type
           <select value={type} onChange={(e) => setType(e.target.value as AccountType)}>
             {ACCOUNT_TYPES.map((t) => <option key={t} value={t}>{ACCOUNT_TYPE_LABEL[t]}</option>)}
           </select>
         </label>
+        {type !== "cash" && <BankPicker value={bank} onChange={setBank} />}
+        <label>Name<input required maxLength={40} placeholder={bank ? `e.g. ${bank.split(" ")[0]} ${type === "credit" ? "card" : "salary"}` : "e.g. HDFC salary"} value={name} onChange={(e) => setName(e.target.value)} /></label>
         <label>{card ? "Amount owed when you started tracking (₹)" : "Balance when you started tracking (₹)"}
           <input type="number" inputMode="decimal" min="0" step="any" placeholder="0" value={opening} onChange={(e) => setOpening(e.target.value)} />
         </label>

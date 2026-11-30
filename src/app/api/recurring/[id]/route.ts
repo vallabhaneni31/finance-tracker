@@ -1,5 +1,5 @@
 import { NextResponse } from "next/server";
-import { oid, recurring, resolveAccount, toRule } from "@/lib/db";
+import { oid, recurring, rememberCategory, resolveAccount, toRule } from "@/lib/db";
 import { ruleInput } from "@/lib/schemas";
 import { postDueRecurring } from "@/lib/post-recurring";
 import { shiftMonth } from "@/lib/finance";
@@ -24,6 +24,7 @@ export async function PUT(req: Request, { params }: Ctx) {
   const skip = !before.active && parsed.data.active && before.lastPosted < lastMonth ? { lastPosted: lastMonth } : {};
   const accountId = await resolveAccount(userId, parsed.data.accountId);
   if (!accountId) return bad("Unknown account");
+  await rememberCategory(userId, parsed.data.kind, parsed.data.cat);
   const doc = await col.findOneAndUpdate({ _id, userId }, { $set: { ...parsed.data, accountId, ...skip } }, { returnDocument: "after" });
   if (!doc) return bad("Not found", 404);
   const posted = await postDueRecurring(userId, doc);

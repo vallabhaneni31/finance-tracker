@@ -56,7 +56,7 @@ export function LedgerProvider({ children }: { children: React.ReactNode }) {
   const [status, setStatus] = useState<Ledger["status"]>("loading");
   const [entries, setEntries] = useState<Entry[]>([]);
   const [rules, setRules] = useState<Rule[]>([]);
-  const [settings, setSettings] = useState<Settings>({ efStart: 0, theme: "system" });
+  const [settings, setSettings] = useState<Settings>({ efStart: 0, theme: "system", cats: {} });
   const [accounts, setAccounts] = useState<Account[]>([]);
   const [transfers, setTransfers] = useState<Transfer[]>([]);
   const [accountFilter, setAccountFilterState] = useState("");

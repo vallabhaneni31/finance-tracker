@@ -49,8 +49,9 @@ describe("totals and groups", () => {
 });
 
 describe("validation and sample data", () => {
-  it("rejects a category from another type", () => {
-    expect(entryInput.safeParse({ kind: "exp", amt: 10, date: "2026-11-01", cat: "Upwork" }).success).toBe(false);
+  it("accepts your own categories but not an empty one", () => {
+    expect(entryInput.safeParse({ kind: "exp", amt: 10, date: "2026-11-01", cat: "Pet care" }).success).toBe(true);
+    expect(entryInput.safeParse({ kind: "exp", amt: 10, date: "2026-11-01", cat: "  " }).success).toBe(false);
   });
   it("drops client on non-income entries", () => {
     const r = entryInput.parse({ kind: "exp", amt: 10, date: "2026-11-01", cat: "Rent", client: "X" });

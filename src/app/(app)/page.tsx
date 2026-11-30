@@ -7,6 +7,7 @@ import BarList from "@/components/BarList";
 import CashFlowChart from "@/components/CashFlowChart";
 import EntryList from "@/components/EntryList";
 import Hero from "@/components/Hero";
+import Logo from "@/components/Logo";
 import { useLedger } from "@/components/Ledger";
 import { api } from "@/components/api";
 
@@ -80,7 +81,7 @@ export default function Overview() {
               <ul className="alist">
                 {activeAccts.map((a) => {
                   const v = bal.get(a.id) || 0;
-                  return <li key={a.id} className={accountFilter === a.id ? "sel" : ""}><span>{a.name}{a.bank ? <small>{a.bank}</small> : null}</span><b className={v < 0 ? "neg" : ""}>{inr(v)}</b></li>;
+                  return <li key={a.id} className={"wl" + (accountFilter === a.id ? " sel" : "")}><span className="lrow"><Logo name={a.bank || a.name} hint={a.name} size={30} /><span>{a.name}{a.bank ? <small>{a.bank}</small> : null}</span></span><b className={v < 0 ? "neg" : ""}>{inr(v)}</b></li>;
                 })}
                 {activeAccts.length > 1 && <li className="tot"><span>Total</span><b className={totalBal < 0 ? "neg" : ""}>{inr(totalBal)}</b></li>}
               </ul>
@@ -90,7 +91,7 @@ export default function Overview() {
               <div className="h2row"><h2>Coming up</h2><Link className="link" href="/recurring">Manage</Link></div>
               {upcoming.length ? (
                 <ul className="up">{upcoming.map(({ r, d }) => (
-                  <li key={r.id}><span>{r.cat}{r.note ? <small>{r.note}</small> : null}</span><span className="when">{+d.slice(8)} {monthShort(d.slice(0, 7))}</span><b className={"a " + r.kind}>{inr(r.amt)}</b></li>
+                  <li key={r.id}><span className="lrow"><Logo name={r.note || r.cat} hint={r.cat} size={30} /><span>{r.note || r.cat}{r.note ? <small>{r.cat}</small> : null}</span></span><span className="when">{+d.slice(8)} {monthShort(d.slice(0, 7))}</span><b className={"a " + r.kind}>{inr(r.amt)}</b></li>
                 ))}</ul>
               ) : <p className="note">Set up rent, SIPs and subscriptions once on the <Link className="link" href="/recurring">Recurring</Link> page and they post themselves each month.</p>}
             </section>

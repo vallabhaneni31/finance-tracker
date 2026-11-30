@@ -10,7 +10,7 @@ export async function GET() {
   if (!userId) return unauthorized();
   const u = await (await users()).findOne({ _id: userId }, { projection: { email: 1, settings: 1 } });
   if (!u) return unauthorized();
-  return NextResponse.json({ email: u.email, settings: { efStart: u.settings?.efStart ?? 0, theme: u.settings?.theme ?? "system" } });
+  return NextResponse.json({ email: u.email, settings: { efStart: u.settings?.efStart ?? 0, theme: u.settings?.theme ?? "system", cats: u.settings?.cats ?? {} } });
 }
 
 export async function PUT(req: Request) {
@@ -19,8 +19,10 @@ export async function PUT(req: Request) {
   const parsed = settingsInput.safeParse(await req.json().catch(() => null));
   if (!parsed.success) return bad("Invalid settings");
   // Merge: each field saves on its own.
-  const set = Object.fromEntries(Object.entries(parsed.data).map(([k, v]) => [`settings.${k}`, v]));
+  const { cats, ...rest } = parsed.data;
+  const set: Record<string, unknown> = Object.fromEntries(Object.entries(rest).map(([k, v]) => [`settings.${k}`, v]));
+  for (const [k, v] of Object.entries(cats || {})) set[`settings.cats.${k}`] = [...new Set(v)];
   const u = await (await users()).findOneAndUpdate({ _id: userId }, { $set: set }, { returnDocument: "after" });
   if (!u) return unauthorized();
-  return NextResponse.json({ settings: { efStart: u.settings?.efStart ?? 0, theme: u.settings?.theme ?? "system" } });
+  return NextResponse.json({ settings: { efStart: u.settings?.efStart ?? 0, theme: u.settings?.theme ?? "system", cats: u.settings?.cats ?? {} } });
 }

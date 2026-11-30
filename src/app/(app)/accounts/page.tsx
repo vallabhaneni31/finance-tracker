@@ -5,6 +5,7 @@ import { ACCOUNT_TYPE_LABEL } from "@/lib/constants";
 import { accountBalances, inMonth, inr, isoDate, MONTHS } from "@/lib/finance";
 import type { Account } from "@/lib/types";
 import Hero from "@/components/Hero";
+import Logo from "@/components/Logo";
 import { useLedger } from "@/components/Ledger";
 import { AccountForm, TransferForm, type AccountValues } from "@/components/AccountForms";
 import { api } from "@/components/api";
@@ -20,6 +21,7 @@ export default function Accounts() {
   const total = sum(() => true), banks = sum((a) => a.type === "savings" || a.type === "current");
   const cards = sum((a) => a.type === "credit"), cash = sum((a) => a.type === "cash" || a.type === "wallet");
   const name = new Map(accounts.map((a) => [a.id, a.name]));
+  const byId = new Map(accounts.map((a) => [a.id, a]));
   const monthFlow = (id: string) => {
     const es = inMonth(entries, month).filter((e) => e.accountId === id);
     const tin = transfers.filter((t) => t.to === id && t.date.startsWith(month)).reduce((s, t) => s + t.amt, 0);
@@ -88,8 +90,10 @@ export default function Accounts() {
                       <span className={"atype t-" + a.type}>{ACCOUNT_TYPE_LABEL[a.type]}</span>
                       {a.archived && <span className="atype">Archived</span>}
                     </div>
-                    <h3>{a.name}</h3>
-                    {a.bank && <p className="note" style={{ marginTop: -8 }}>{a.bank}</p>}
+                    <div className="lrow" style={{ margin: "10px 0" }}>
+                      <Logo name={a.bank || a.name} hint={a.name} size={40} />
+                      <div><h3 style={{ margin: 0 }}>{a.name}</h3>{a.bank && <p className="note" style={{ margin: 0 }}>{a.bank}</p>}</div>
+                    </div>
                     <div className={"abal" + (b < 0 ? " neg" : "")}>{owed && b <= 0 ? inr(-b) : inr(b)}</div>
                     <p className="note">{owed ? (b <= 0 ? "Owed on this card" : "Credit balance") : b < 0 ? "Overdrawn" : "Balance"} · {MONTHS[+month.slice(5) - 1]}: +{inr(f.inn)} / −{inr(f.out)}</p>
                     <div className="acts" style={{ marginTop: 10 }}>
@@ -111,6 +115,7 @@ export default function Accounts() {
                 {transfers.length ? transfers.slice(0, 50).map((t) => (
                   <li key={t.id} className="ro">
                     <span className="d">{t.date.slice(8)} {MONTHS[+t.date.slice(5, 7) - 1]}</span>
+                    <Logo name={byId.get(t.to)?.bank || name.get(t.to) || "?"} hint={name.get(t.to)} size={32} />
                     <span className="t">{name.get(t.from) || "?"} → {name.get(t.to) || "?"}<small>{t.note || "Transfer"}</small></span>
                     <span className="a">{inr(t.amt)}</span>
                     <button className="x" aria-label="Delete transfer" onClick={() => removeTransfer(t.id)}>×</button>

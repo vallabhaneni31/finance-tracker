@@ -1,5 +1,6 @@
-import type { Account, Entry, Rule, Settings, Transfer } from "@/lib/types";
-import type { AccountInput, EntryInput, RuleInput, TransferInput } from "@/lib/schemas";
+import type { Account, Entry, Holding, Rule, Settings, Transfer } from "@/lib/types";
+import type { AccountInput, EntryInput, HoldingInput, RuleInput, TransferInput } from "@/lib/schemas";
+import type { ParsedHolding } from "@/lib/holdings";
 
 async function call<T>(url: string, init?: RequestInit): Promise<T> {
   const res = await fetch(url, { ...init, headers: { "content-type": "application/json", ...(init?.headers || {}) } });
@@ -35,5 +36,11 @@ export const api = {
   transfers: () => call<{ transfers: Transfer[] }>("/api/transfers").then((r) => r.transfers),
   createTransfer: (t: Omit<TransferInput, "note"> & { note?: string }) => call<{ transfer: Transfer }>("/api/transfers", { method: "POST", body: JSON.stringify(t) }).then((r) => r.transfer),
   removeTransfer: (id: string) => call<{ ok: true }>(`/api/transfers/${id}`, { method: "DELETE" }),
+  holdings: () => call<{ holdings: Holding[] }>("/api/holdings").then((r) => r.holdings),
+  addHolding: (h: Omit<HoldingInput, "isin"> & { isin?: string }) => call<{ holdings: Holding[] }>("/api/holdings", { method: "POST", body: JSON.stringify(h) }).then((r) => r.holdings),
+  updateHolding: (id: string, v: { qty: number; avg: number }) => call<{ ok: true }>(`/api/holdings/${id}`, { method: "PUT", body: JSON.stringify(v) }),
+  removeHolding: (id: string) => call<{ ok: true }>(`/api/holdings/${id}`, { method: "DELETE" }),
+  importHoldings: (rows: ParsedHolding[], replace: boolean) => call<{ imported: number; missed: string[] }>("/api/holdings/import", { method: "POST", body: JSON.stringify({ rows, replace }) }),
+  lookup: (type: "stock" | "mf", q: string) => call<{ results: { type: "stock" | "mf"; code: string; name: string; exchange?: string }[] }>(`/api/lookup?type=${type}&q=${encodeURIComponent(q)}`).then((r) => r.results),
   logout: () => call<{ ok: true }>("/api/auth/logout", { method: "POST" }),
 };

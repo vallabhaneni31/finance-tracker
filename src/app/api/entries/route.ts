@@ -1,6 +1,6 @@
 import { NextResponse } from "next/server";
 import { ObjectId } from "mongodb";
-import { ensureAccounts, entries, resolveAccount, toEntry } from "@/lib/db";
+import { ensureAccounts, entries, rememberCategory, resolveAccount, toEntry } from "@/lib/db";
 import { entryInput } from "@/lib/schemas";
 import { bad, currentUserId, unauthorized } from "@/lib/auth";
 import { postDueRecurring } from "@/lib/post-recurring";
@@ -24,6 +24,7 @@ export async function POST(req: Request) {
   if (!parsed.success) return bad(parsed.error.issues[0]?.message || "Invalid entry");
   const accountId = await resolveAccount(userId, parsed.data.accountId);
   if (!accountId) return bad("Unknown account");
+  await rememberCategory(userId, parsed.data.kind, parsed.data.cat);
   const doc = { _id: new ObjectId(), userId, ...parsed.data, accountId, sample: false, createdAt: new Date() };
   await (await entries()).insertOne(doc);
   return NextResponse.json({ entry: toEntry(doc) }, { status: 201 });

@@ -5,6 +5,10 @@ import { monthName } from "@/lib/finance";
 import { dueOccurrences, todayIST } from "@/lib/recurring";
 import type { Account, Rule } from "@/lib/types";
 import type { NewRule } from "./api";
+import CategorySelect from "./CategorySelect";
+import Logo from "./Logo";
+import { SUBSCRIPTIONS } from "@/lib/brands";
+import { useLedger } from "./Ledger";
 
 const TAB: Record<Kind, string> = { exp: "Expense", inc: "Income", sav: "Saving", inv: "Invest" };
 const ord = (n: number) => n + (n % 10 === 1 && n !== 11 ? "st" : n % 10 === 2 && n !== 12 ? "nd" : n % 10 === 3 && n !== 13 ? "rd" : "th");
@@ -39,9 +43,10 @@ export default function RuleForm({ editing, clients, accounts, defaultAccount, o
     }
   }, [editing, defaultAccount]); // eslint-disable-line react-hooks/exhaustive-deps
 
+  const { settings } = useLedger();
   function pickKind(k: Kind) {
     setKind(k);
-    if (!CATEGORIES[k].includes(cat)) setCat(CATEGORIES[k][0]);
+    if (!CATEGORIES[k].includes(cat) && !(settings.cats?.[k] || []).includes(cat)) setCat(CATEGORIES[k][0]);
   }
 
   // Preview what saving will post right away, so backfills are never a surprise.
@@ -65,15 +70,25 @@ export default function RuleForm({ editing, clients, accounts, defaultAccount, o
   return (
     <section className="card tint" id="rule-form">
       <h2>{editing ? "Edit recurring entry" : "Add a recurring entry"}</h2>
+      {!editing && (
+        <div className="presets">
+          <span className="note">Quick pick a subscription or bill:</span>
+          <div className="pgrid">
+            {SUBSCRIPTIONS.map((s) => (
+              <button key={s.name} type="button" className={"preset" + (note === s.name ? " on" : "")} onClick={() => { setKind("exp"); setCat(s.cat); setNote(s.name); }}>
+                <Logo name={s.name} domain={s.domain} size={26} /><span>{s.name}</span>
+              </button>
+            ))}
+          </div>
+        </div>
+      )}
       <form onSubmit={submit} style={{ marginTop: 14 }}>
         <div className="seg" role="group" aria-label="Entry type">
           {KINDS.map((k) => <button key={k} type="button" aria-pressed={kind === k} onClick={() => pickKind(k)}>{TAB[k]}</button>)}
         </div>
         <div className="row2">
           <label>Amount (₹)<input type="number" inputMode="decimal" min="1" step="any" required placeholder="15000" value={amt} onChange={(e) => setAmt(e.target.value)} /></label>
-          <label>{CAT_LABEL[kind]}
-            <select value={cat} onChange={(e) => setCat(e.target.value)}>{CATEGORIES[kind].map((c) => <option key={c}>{c}</option>)}</select>
-          </label>
+          <CategorySelect kind={kind} label={CAT_LABEL[kind]} value={cat} onChange={setCat} />
         </div>
         {kind === "inc" && (
           <label>Client

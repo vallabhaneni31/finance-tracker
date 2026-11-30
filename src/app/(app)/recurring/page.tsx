@@ -5,6 +5,7 @@ import { inr, monthName, monthShort } from "@/lib/finance";
 import { nextDate, todayIST } from "@/lib/recurring";
 import type { Rule } from "@/lib/types";
 import Hero from "@/components/Hero";
+import Logo from "@/components/Logo";
 import RuleForm, { dayLabel } from "@/components/RuleForm";
 import { useLedger } from "@/components/Ledger";
 import { api, type NewRule } from "@/components/api";
@@ -18,6 +19,8 @@ export default function Recurring() {
   const thisMonth = today.slice(0, 7);
   const live = (r: Rule) => r.active && r.start <= thisMonth && (!r.end || r.end >= thisMonth);
   const perMonth = Object.fromEntries(KINDS.map((k) => [k, rules.filter((r) => r.kind === k && live(r)).reduce((a, r) => a + r.amt, 0)])) as Record<Kind, number>;
+  const subs = rules.filter((r) => live(r) && r.kind === "exp" && (r.cat === "Subscriptions" || r.cat === "Work tools" || r.cat === "Bills & recharge"));
+  const subTotal = subs.reduce((a, r) => a + r.amt, 0);
   const clients = [...new Set(entries.filter((e) => e.client).map((e) => e.client))];
 
   const status = (r: Rule) => {
@@ -74,6 +77,7 @@ export default function Recurring() {
             <ul className="rules">
               {rules.length ? rules.map((r) => (
                 <li key={r.id} className={(editing?.id === r.id ? "edit " : "") + (r.active ? "" : "off")}>
+                  <Logo name={r.note || r.cat} hint={r.cat} size={36} />
                   <div className="t">
                     <b>{r.cat}{r.client ? ` · ${r.client}` : ""}</b>
                     <small>{r.note ? r.note + " · " : ""}{KIND_LABEL[r.kind]} · monthly on the {dayLabel(r.day)}</small>
@@ -89,7 +93,16 @@ export default function Recurring() {
               )) : <li className="empty">No recurring entries yet. Add your rent or a SIP to start.</li>}
             </ul>
           </section>
-          <div className="stick">
+          <div className="grid stick" style={{ alignContent: "start" }}>
+            {subs.length > 0 && (
+              <section className="card">
+                <h2>Subscriptions</h2>
+                <p className="note">{inr(subTotal)} a month, {inr(subTotal * 12)} a year.</p>
+                <ul className="alist">{subs.map((r) => (
+                  <li key={r.id} className="wl"><span className="lrow"><Logo name={r.note || r.cat} size={28} /><span>{r.note || r.cat}<small>on the {dayLabel(r.day)}</small></span></span><b>{inr(r.amt)}</b></li>
+                ))}</ul>
+              </section>
+            )}
             <RuleForm editing={editing} clients={clients} accounts={accounts} defaultAccount={defaultAccount} onSubmit={save} onCancel={() => setEditing(null)} />
           </div>
         </div>

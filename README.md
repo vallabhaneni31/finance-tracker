@@ -89,3 +89,11 @@ Each entry and recurring rule belongs to an account (`accounts` collection: savi
 ## Theme
 
 Light, dark or system, saved in `settings.theme` and mirrored in `localStorage` so the page paints in the right theme before data loads.
+
+## Portfolio (free prices)
+
+Holdings live in the `holdings` collection: stocks/ETFs keyed by Yahoo symbol (e.g. `RELIANCE.NS`), mutual funds by AMFI scheme code. Prices come from Yahoo Finance's public chart endpoint and NAVs from mfapi.in, cached in `prices` for 15 minutes; if a source is down the last known price is used. A Groww (or other broker) holdings statement in .xlsx or .csv is parsed in the browser (`src/lib/holdings.ts`, header-row detection) and matched server-side by ISIN, symbol or name. Groww's own Trade API needs a paid subscription, so it isn't used.
+
+## Custom categories, banks and logos
+
+Any category dropdown can add your own option; it is saved to `settings.cats` the first time an entry or rule uses it. The bank picker and subscription presets live in `src/lib/brands.ts`; logos are loaded from Google's public favicon service with coloured initials as fallback.

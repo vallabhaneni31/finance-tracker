@@ -1,10 +1,11 @@
+import { CATEGORIES } from "./constants";
 import { MongoClient, type Db, type Collection, ObjectId } from "mongodb";
 
 type UserDoc = {
   _id: ObjectId;
   email: string;
   passwordHash: string;
-  settings: { efStart: number; theme?: "system" | "light" | "dark" };
+  settings: { efStart: number; theme?: "system" | "light" | "dark"; cats?: Partial<Record<"exp" | "inc" | "sav" | "inv", string[]>> };
   createdAt: Date;
 };
 export type EntryDoc = {
@@ -68,6 +69,7 @@ export async function db(): Promise<Db> {
       d.collection("recurring").createIndex({ userId: 1 }),
       d.collection("accounts").createIndex({ userId: 1 }),
       d.collection("transfers").createIndex({ userId: 1, date: -1 }),
+      d.collection("holdings").createIndex({ userId: 1 }),
     ]).catch((e) => {
       g._indexes = undefined;
       throw e;
@@ -109,6 +111,22 @@ export const toTransfer = (d: TransferDoc) => ({
   id: d._id.toHexString(), from: d.from.toHexString(), to: d.to.toHexString(), amt: d.amt, date: d.date, note: d.note, createdAt: d.createdAt.getTime(),
 });
 
+export type HoldingDoc = {
+  _id: ObjectId;
+  userId: ObjectId;
+  type: "stock" | "mf";
+  /** Yahoo symbol (RELIANCE.NS) for stocks, AMFI scheme code for funds. */
+  code: string;
+  name: string;
+  isin: string;
+  qty: number;
+  avg: number;
+  createdAt: Date;
+};
+export async function holdings(): Promise<Collection<HoldingDoc>> {
+  return (await db()).collection<HoldingDoc>("holdings");
+}
+
 /** The user's account with this id, or null. Guards every write that names an account. */
 export async function ownAccount(userId: ObjectId, id: string | undefined): Promise<AccountDoc | null> {
   const _id = id ? oid(id) : null;
@@ -139,6 +157,12 @@ export async function ensureAccounts(userId: ObjectId): Promise<ObjectId> {
 export async function resolveAccount(userId: ObjectId, id: string | undefined): Promise<ObjectId | null> {
   if (!id) return ensureAccounts(userId);
   return (await ownAccount(userId, id))?._id ?? null;
+}
+
+/** Saves a category the user typed so it shows in their dropdowns next time. */
+export async function rememberCategory(userId: ObjectId, kind: EntryDoc["kind"], cat: string) {
+  if (CATEGORIES[kind].includes(cat)) return;
+  await (await users()).updateOne({ _id: userId }, { $addToSet: { [`settings.cats.${kind}`]: cat } });
 }
 
 export async function recurring(): Promise<Collection<RecurringDoc>> {
