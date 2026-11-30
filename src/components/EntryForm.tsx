@@ -1,0 +1,80 @@
+"use client";
+import { useEffect, useRef, useState } from "react";
+import { CAT_LABEL, CATEGORIES, KIND_LABEL, KINDS, type Kind } from "@/lib/constants";
+import type { Entry } from "@/lib/types";
+
+export type FormValues = { kind: Kind; amt: number; date: string; cat: string; note: string; client: string };
+
+const TAB: Record<Kind, string> = { exp: "Expense", inc: "Income", sav: "Saving", inv: "Invest" };
+
+export default function EntryForm({ editing, defaultDate, clients, onSubmit, onCancel }: {
+  editing: Entry | null;
+  defaultDate: string;
+  clients: string[];
+  onSubmit: (v: FormValues) => Promise<boolean>;
+  onCancel: () => void;
+}) {
+  const [kind, setKind] = useState<Kind>("exp");
+  const [amt, setAmt] = useState("");
+  const [date, setDate] = useState(defaultDate);
+  const [cat, setCat] = useState(CATEGORIES.exp[0]);
+  const [note, setNote] = useState("");
+  const [client, setClient] = useState("");
+  const [busy, setBusy] = useState(false);
+  const amtRef = useRef<HTMLInputElement>(null);
+
+  useEffect(() => {
+    if (editing) {
+      setKind(editing.kind); setAmt(String(editing.amt)); setDate(editing.date); setCat(editing.cat); setNote(editing.note); setClient(editing.client);
+      amtRef.current?.focus();
+    } else {
+      setAmt(""); setNote(""); setClient(""); setDate(defaultDate);
+    }
+  }, [editing, defaultDate]);
+
+  function pickKind(k: Kind) {
+    setKind(k);
+    if (!CATEGORIES[k].includes(cat)) setCat(CATEGORIES[k][0]);
+  }
+
+  async function submit(e: React.FormEvent) {
+    e.preventDefault();
+    const n = parseFloat(amt);
+    if (!(n > 0)) return;
+    setBusy(true);
+    const ok = await onSubmit({ kind, amt: n, date, cat, note, client: kind === "inc" ? client : "" });
+    setBusy(false);
+    if (ok && !editing) { setAmt(""); setNote(""); setClient(""); amtRef.current?.focus(); }
+  }
+
+  return (
+    <section className="card tint" id="entry-form">
+      <h2>{editing ? "Edit entry" : "Add an entry"}</h2>
+      <form onSubmit={submit} style={{ marginTop: 14 }}>
+        <div className="seg" role="group" aria-label="Entry type">
+          {KINDS.map((k) => (
+            <button key={k} type="button" aria-pressed={kind === k} onClick={() => pickKind(k)}>{TAB[k]}</button>
+          ))}
+        </div>
+        <div className="row2">
+          <label>Amount (₹)<input ref={amtRef} type="number" inputMode="decimal" min="1" step="any" required placeholder="2500" value={amt} onChange={(e) => setAmt(e.target.value)} /></label>
+          <label>Date<input type="date" required value={date} onChange={(e) => setDate(e.target.value)} /></label>
+        </div>
+        <label>{CAT_LABEL[kind]}
+          <select value={cat} onChange={(e) => setCat(e.target.value)}>
+            {CATEGORIES[kind].map((c) => <option key={c}>{c}</option>)}
+          </select>
+        </label>
+        {kind === "inc" && (
+          <label>Client
+            <input type="text" placeholder="e.g. Acme Studio" autoComplete="off" list="clients" maxLength={60} value={client} onChange={(e) => setClient(e.target.value)} />
+            <datalist id="clients">{clients.map((c) => <option key={c} value={c} />)}</datalist>
+          </label>
+        )}
+        <label>Note<input type="text" placeholder="Optional" autoComplete="off" maxLength={120} value={note} onChange={(e) => setNote(e.target.value)} /></label>
+        <button className="btn" disabled={busy}>{(editing ? "Update " : "Add ") + KIND_LABEL[kind]}</button>
+        {editing && <button className="link" type="button" onClick={onCancel}>Cancel editing</button>}
+      </form>
+    </section>
+  );
+}
